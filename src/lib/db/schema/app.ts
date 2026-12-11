@@ -40,3 +40,17 @@ export const emailRateLimit = pgTable("email_rate_limit", {
 	// ms since epoch
 	windowStart: bigint("window_start", { mode: "number" }).notNull(),
 });
+
+// An email change waiting for its link to be opened (verified accounts only;
+// unverified ones switch right away). Better Auth keeps the new address only
+// inside the link, so this is what lets settings show it, and its link only
+// works while this row still names that address: cancelling or asking for
+// another address turns the old link off. See src/lib/auth/pending-email.ts.
+export const pendingEmailChange = pgTable("pending_email_change", {
+	userId: text("user_id")
+		.primaryKey()
+		.references(() => user.id, { onDelete: "cascade" }),
+	// lowercase, as Better Auth stores it
+	email: text("email").notNull(),
+	requestedAt: timestamp("requested_at").defaultNow().notNull(),
+});

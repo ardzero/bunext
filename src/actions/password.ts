@@ -5,7 +5,7 @@ import { APIError } from "better-auth/api";
 import { passwordSchema } from "@/components/auth/schemas";
 import { auth } from "@/lib/auth/auth";
 import { consumeRateLimit, type RateLimitRule } from "@/lib/auth/rate-limit";
-import { requireSession } from "@/lib/auth/session";
+import { isSessionFresh, requireSession } from "@/lib/auth/session";
 
 // `error` is a Better Auth error code, read with getAuthErrorMessage
 type SetPasswordResult = { error: string } | { error?: undefined };
@@ -13,14 +13,6 @@ type SetPasswordResult = { error: string } | { error?: undefined };
 // Server actions skip Better Auth's HTTP rate limiter, and every attempt hashes
 // the password, so cap attempts per user.
 const SET_PASSWORD_RATE_LIMIT: RateLimitRule = { window: 60 * 15, max: 5 };
-
-// Same check as Better Auth's freshSessionMiddleware: an old, possibly stolen
-// session must not be able to add a lasting way to sign in.
-const isSessionFresh = async (createdAt: Date) => {
-	const { sessionConfig } = await auth.$context;
-	if (sessionConfig.freshAge === 0) return true;
-	return Date.now() - createdAt.getTime() < sessionConfig.freshAge * 1000;
-};
 
 // Add a password to an account that signs in with a provider or an email link.
 // Better Auth only exposes setPassword on the server.
@@ -32,6 +24,7 @@ export const setPassword = async (
 	if (!passwordSchema.safeParse(newPassword).success) {
 		return { error: "INVALID_PASSWORD_FORMAT" };
 	}
+	// an old, possibly stolen session must not add a lasting way to sign in
 	if (!(await isSessionFresh(new Date(session.createdAt)))) {
 		return { error: "SESSION_NOT_FRESH" };
 	}

@@ -53,9 +53,13 @@ const QueryPanel = <TData,>({
 
 const ProfilePanel = () => (
 	<QueryPanel section="profile" query={useQuery(profileSettingsQuery)}>
-		{({ user, providers, avatars }) => (
+		{({ user, canChangeEmail, pendingEmail, providers, avatars }) => (
 			<>
-				<ProfileForm user={user} />
+				<ProfileForm
+					user={user}
+					canChangeEmail={canChangeEmail}
+					pendingEmail={pendingEmail}
+				/>
 				<ProfilePicture user={user} providers={providers} avatars={avatars} />
 			</>
 		)}

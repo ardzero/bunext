@@ -21,6 +21,12 @@ import {
 	renderActionEmail,
 	sendMail,
 } from "./mailer";
+import {
+	clearPendingEmailChange,
+	EMAIL_LINK_EXPIRES_IN,
+	recordPendingEmailChange,
+	requirePendingEmailChange,
+} from "./pending-email";
 import { enabledProviderConfigs } from "./providers";
 import {
 	consumeRateLimit,
@@ -52,6 +58,8 @@ const rolePermissions = {
 // development the console mailer prints the link; production needs a real one.
 export const magicLinkEnabled = canSendMail;
 export const passwordResetEnabled = canSendMail;
+// a verified address only changes once the new one is confirmed by email
+export const changeEmailEnabled = canSendMail;
 
 // Better Auth's rate limiting is on in production only; follow it
 const rateLimitEnabled = env.NODE_ENV === "production";
@@ -123,7 +131,13 @@ const beforeAuthRequest = createAuthMiddleware(async (ctx) => {
 	await requireDeletionPassword(ctx);
 	assertPasswordResetEnabled(ctx.path);
 	await throttleSignIn(ctx);
-	await limitMailPerAddress(ctx.path, ctx.body?.email);
+	// `/change-email` mails the new address
+	await limitMailPerAddress(ctx.path, ctx.body?.email ?? ctx.body?.newEmail);
+	await requirePendingEmailChange(ctx);
+});
+
+const afterAuthRequest = createAuthMiddleware(async (ctx) => {
+	await recordPendingEmailChange(ctx, ctx.context.returned);
 });
 
 const socialProviders = Object.fromEntries(
@@ -170,8 +184,8 @@ const sendResetPassword = async ({ user, url }: AuthEmail) => {
 	});
 };
 
-const isSignInRequest = (request?: Request) =>
-	Boolean(request && new URL(request.url).pathname.endsWith(SIGN_IN_PATH));
+const isRequestTo = (path: string, request?: Request) =>
+	Boolean(request && new URL(request.url).pathname.endsWith(path));
 
 const sendVerificationEmail = async (
 	{ user, url }: AuthEmail,
@@ -179,7 +193,24 @@ const sendVerificationEmail = async (
 ) => {
 	// Sign-in resends verification to unverified accounts, outside the mail-quota
 	// hook. Over the quota the email is skipped; sign-in still answers normally.
-	if (isSignInRequest(request) && !(await consumeEmailQuota(user.email))) {
+	if (
+		isRequestTo(SIGN_IN_PATH, request) &&
+		!(await consumeEmailQuota(user.email))
+	) {
+		return;
+	}
+	// sent to the new address; the email changes once the link is opened
+	if (isRequestTo("/change-email", request)) {
+		await sendMail({
+			to: user.email,
+			subject: "Confirm your new email",
+			html: renderActionEmail({
+				heading: "Confirm your new email",
+				body: "Use the button below to make this your account's email address. If you didn't ask for this, ignore this email.",
+				actionLabel: "Confirm email",
+				actionUrl: url,
+			}),
+		});
 		return;
 	}
 	await sendMail({
@@ -216,10 +247,26 @@ export const auth = betterAuth({
 		sendOnSignUp: hasRealMailer,
 		sendOnSignIn: hasRealMailer,
 		autoSignInAfterVerification: true,
+		expiresIn: EMAIL_LINK_EXPIRES_IN,
 		sendVerificationEmail: canSendMail ? sendVerificationEmail : undefined,
+	},
+	session: {
+		// Session reads trust a signed cookie for 5 minutes instead of querying
+		// the database. Revoked sessions, bans and role changes can take that
+		// long to apply to requireSession(); Better Auth's sensitive endpoints
+		// (password, unlink, revoke, delete) always re-read the database.
+		// Server components can't renew the cookie, only sign-in, server actions
+		// and /api/auth requests do.
+		cookieCache: { enabled: true, maxAge: 5 * 60 },
 	},
 	user: {
 		deleteUser: { enabled: true },
+		changeEmail: {
+			enabled: changeEmailEnabled,
+			// an unverified address has nothing to protect: switch now and send
+			// verification to the new one (otherwise it would stay unverified)
+			updateEmailWithoutVerification: true,
+		},
 	},
 	socialProviders,
 	disabledPaths: DISABLED_TOKEN_PATHS,
@@ -238,6 +285,9 @@ export const auth = betterAuth({
 		},
 	},
 	databaseHooks: {
+		user: {
+			update: { after: clearPendingEmailChange },
+		},
 		account: {
 			create: {
 				after: captureProviderAvatarAfterLink,
@@ -246,12 +296,17 @@ export const auth = betterAuth({
 			delete: { after: forgetProviderAvatarAfterUnlink },
 		},
 	},
-	hooks: { before: beforeAuthRequest },
+	hooks: { before: beforeAuthRequest, after: afterAuthRequest },
+	advanced: {
+		// session lookups read the session and its user in one query, not two
+		database: { joins: true },
+	},
 	rateLimit: {
 		storage: "database",
 		customRules: {
 			"/sign-in/magic-link": { window: 60, max: 3 },
 			"/request-password-reset": { window: 60, max: 3 },
+			"/change-email": { window: 60, max: 3 },
 		},
 	},
 	plugins: [

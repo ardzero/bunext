@@ -6,12 +6,21 @@ import { auth } from "./auth";
 import { PATHNAME_HEADER, signInPath } from "./paths";
 import { hasRole, type Role } from "./roles";
 
-// One session read per request. Cookie cache is off, so this always hits the database.
+// One session read per request. Served from the session cookie cache while it
+// is valid (5 minutes, see auth.ts), otherwise from the database.
 export const getSession = cache(async () =>
 	auth.api.getSession({ headers: await headers() }),
 );
 
 const getCurrentPath = async () => (await headers()).get(PATHNAME_HEADER);
+
+// Same check as Better Auth's freshSessionMiddleware, for server code that
+// skips its endpoints: an old, possibly stolen session is not fresh.
+export const isSessionFresh = async (createdAt: Date) => {
+	const { sessionConfig } = await auth.$context;
+	if (sessionConfig.freshAge === 0) return true;
+	return Date.now() - createdAt.getTime() < sessionConfig.freshAge * 1000;
+};
 
 // Use in every protected server component, action and route handler.
 // `returnTo` defaults to the current page.

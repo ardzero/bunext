@@ -19,6 +19,7 @@ export const MAIL_SENDING_PATHS = [
 	"/sign-in/magic-link",
 	"/request-password-reset",
 	"/send-verification-email",
+	"/change-email",
 ];
 
 // shared by all mail sent to one address: emails per address per window
