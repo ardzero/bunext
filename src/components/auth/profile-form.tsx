@@ -66,44 +66,48 @@ const ProfileForm = ({ user, ...props }: ProfileFormProps) => {
 						</Button>
 					</>
 				)}
+				{isEditing && (
+					<form
+						noValidate
+						aria-busy={form.isPending || undefined}
+						className="flex min-w-0 flex-1 flex-col gap-3"
+						onSubmit={form.handleSubmit}
+					>
+						{/* input and actions share one row; errors drop below the input */}
+						<div className="flex items-start gap-2">
+							<Field
+								data-invalid={Boolean(form.fieldErrors.name) || undefined}
+								className="min-w-0 flex-1"
+							>
+								<FieldLabel htmlFor={form.fieldId("name")} className="sr-only">
+									Name
+								</FieldLabel>
+								<Input
+									autoComplete="name"
+									autoFocus
+									defaultValue={user.name}
+									disabled={form.isPending}
+									{...form.getFieldProps("name")}
+								/>
+								<FieldError {...form.getErrorProps("name")} />
+							</Field>
+							<Button
+								type="button"
+								variant="ghost"
+								disabled={form.isPending}
+								onClick={handleCancel}
+							>
+								Cancel
+							</Button>
+							<Button type="submit" disabled={form.isPending}>
+								{form.isPending && <Spinner />}
+								Save
+							</Button>
+						</div>
+						<AuthError>{form.formError}</AuthError>
+					</form>
+				)}
 			</SettingsRow>
-			{isEditing && (
-				<form
-					noValidate
-					aria-busy={form.isPending || undefined}
-					className="flex flex-col gap-3"
-					onSubmit={form.handleSubmit}
-				>
-					<Field data-invalid={Boolean(form.fieldErrors.name) || undefined}>
-						<FieldLabel htmlFor={form.fieldId("name")} className="sr-only">
-							Name
-						</FieldLabel>
-						<Input
-							autoComplete="name"
-							autoFocus
-							defaultValue={user.name}
-							disabled={form.isPending}
-							{...form.getFieldProps("name")}
-						/>
-						<FieldError {...form.getErrorProps("name")} />
-					</Field>
-					<AuthError>{form.formError}</AuthError>
-					<div className="flex justify-end gap-2">
-						<Button
-							type="button"
-							variant="ghost"
-							disabled={form.isPending}
-							onClick={handleCancel}
-						>
-							Cancel
-						</Button>
-						<Button type="submit" disabled={form.isPending}>
-							{form.isPending && <Spinner />}
-							Save
-						</Button>
-					</div>
-				</form>
-			)}
 			<SettingsRow label="Email">
 				<span className="min-w-0 truncate text-sm text-muted-foreground">
 					{user.email}

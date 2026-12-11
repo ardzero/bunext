@@ -16,7 +16,6 @@ import { ACCOUNT_SECTIONS, type AccountSection } from "./auth-paths";
 
 type SectionMeta = {
 	label: string;
-	description: string;
 	Icon: LucideIcon;
 	// red icon in the sidebar, for destructive sections
 	isDestructive?: boolean;
@@ -25,22 +24,18 @@ type SectionMeta = {
 const SECTION_META: Record<AccountSection, SectionMeta> = {
 	profile: {
 		label: "Profile",
-		description: "Your name and picture.",
 		Icon: UserIcon,
 	},
 	"sign-in": {
 		label: "Password & sign-in",
-		description: "Your password and the accounts you sign in with.",
 		Icon: KeyRoundIcon,
 	},
 	devices: {
 		label: "Devices",
-		description: "Where you're signed in right now.",
 		Icon: MonitorSmartphoneIcon,
 	},
 	delete: {
 		label: "Delete account",
-		description: "Permanently remove your account and its data.",
 		Icon: Trash2Icon,
 		isDestructive: true,
 	},
@@ -112,7 +107,7 @@ const AccountSettingsShell = ({
 				<ScrollArea className="min-h-0 flex-1">
 					<div className="p-4 md:px-16 md:py-10">
 						{openedSections.map((section) => {
-							const { label, description } = SECTION_META[section];
+							const { label } = SECTION_META[section];
 							const Panel = ACCOUNT_PANELS[section];
 							return (
 								<section
@@ -121,15 +116,10 @@ const AccountSettingsShell = ({
 									hidden={section !== activeSection}
 									className="flex max-w-3xl flex-col gap-8"
 								>
-									<header className="flex flex-col gap-1">
-										{/* the bar above shows the visible title */}
-										<h2 id={`account-section-${section}`} className="sr-only">
-											{label}
-										</h2>
-										<p className="text-sm text-muted-foreground">
-											{description}
-										</p>
-									</header>
+									{/* the bar above shows the visible title */}
+									<h2 id={`account-section-${section}`} className="sr-only">
+										{label}
+									</h2>
 									{/* a divider between the tab's groups */}
 									<div className="flex flex-col divide-y *:py-8 *:first:pt-0 *:last:pb-0">
 										<Panel />

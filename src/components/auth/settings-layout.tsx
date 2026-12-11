@@ -75,7 +75,10 @@ const SettingsRow = ({
 			)}
 		</div>
 		{children && (
-			<div className="flex min-w-0 items-center gap-3">{children}</div>
+			// grows so an inline edit form can fill the row; content stays right-aligned
+			<div className="flex min-w-0 grow items-center justify-end gap-3">
+				{children}
+			</div>
 		)}
 	</div>
 );
