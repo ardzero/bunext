@@ -22,6 +22,8 @@ const eslintConfig = defineConfig([
 		"build/**",
 		"packages/*/dist/**",
 		"next-env.d.ts",
+		// cloned reference repos (see AGENTS.md)
+		".temp/**",
 	]),
 ]);
 
