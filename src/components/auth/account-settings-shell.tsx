@@ -8,6 +8,7 @@ import {
 	UserIcon,
 	type LucideIcon,
 } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { ACCOUNT_PANELS } from "./account-settings-panels";
 import { useAccountSettings } from "./account-settings-state";
@@ -108,32 +109,36 @@ const AccountSettingsShell = ({
 					<ActiveIcon aria-hidden="true" className="size-4" />
 					{activeLabel}
 				</div>
-				<div className="min-h-0 flex-1 overflow-y-auto p-4 md:px-16 md:py-10">
-					{openedSections.map((section) => {
-						const { label, description } = SECTION_META[section];
-						const Panel = ACCOUNT_PANELS[section];
-						return (
-							<section
-								key={section}
-								aria-labelledby={`account-section-${section}`}
-								hidden={section !== activeSection}
-								className="flex max-w-3xl flex-col gap-8"
-							>
-								<header className="flex flex-col gap-1">
-									{/* the bar above shows the visible title */}
-									<h2 id={`account-section-${section}`} className="sr-only">
-										{label}
-									</h2>
-									<p className="text-sm text-muted-foreground">{description}</p>
-								</header>
-								{/* a divider between the tab's groups */}
-								<div className="flex flex-col divide-y *:py-8 *:first:pt-0 *:last:pb-0">
-									<Panel />
-								</div>
-							</section>
-						);
-					})}
-				</div>
+				<ScrollArea className="min-h-0 flex-1">
+					<div className="p-4 md:px-16 md:py-10">
+						{openedSections.map((section) => {
+							const { label, description } = SECTION_META[section];
+							const Panel = ACCOUNT_PANELS[section];
+							return (
+								<section
+									key={section}
+									aria-labelledby={`account-section-${section}`}
+									hidden={section !== activeSection}
+									className="flex max-w-3xl flex-col gap-8"
+								>
+									<header className="flex flex-col gap-1">
+										{/* the bar above shows the visible title */}
+										<h2 id={`account-section-${section}`} className="sr-only">
+											{label}
+										</h2>
+										<p className="text-sm text-muted-foreground">
+											{description}
+										</p>
+									</header>
+									{/* a divider between the tab's groups */}
+									<div className="flex flex-col divide-y *:py-8 *:first:pt-0 *:last:pb-0">
+										<Panel />
+									</div>
+								</section>
+							);
+						})}
+					</div>
+				</ScrollArea>
 			</div>
 		</div>
 	);

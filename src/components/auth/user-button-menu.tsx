@@ -2,15 +2,11 @@
 
 import {
 	LayoutDashboardIcon,
-	LaptopIcon,
-	MoonIcon,
 	ShieldIcon,
-	SunIcon,
 	SettingsIcon,
 	LogOutIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useTheme } from "next-themes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,12 +15,7 @@ import {
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
 	DropdownMenuSeparator,
-	DropdownMenuSub,
-	DropdownMenuSubContent,
-	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Role } from "@/lib/auth/roles";
@@ -33,53 +24,21 @@ import { useAccountSettings } from "./account-settings-state";
 import { SignOutButton } from "./sign-out-button";
 import { UserAvatar } from "./user-avatar";
 
-const THEMES = [
-	{ value: "light", label: "Light", Icon: SunIcon },
-	{ value: "dark", label: "Dark", Icon: MoonIcon },
-	{ value: "system", label: "System", Icon: LaptopIcon },
-] as const;
-
 type UserButtonMenuProps = React.ComponentProps<typeof Button> & {
 	user: { name: string; email: string; image?: string | null };
 	roles: Role[];
 	isAdmin: boolean;
-	showThemeToggle: boolean;
-};
-
-const ThemeMenu = () => {
-	const { theme, setTheme } = useTheme();
-
-	return (
-		<DropdownMenuSub>
-			<DropdownMenuSubTrigger>
-				<SunIcon aria-hidden="true" className="dark:hidden" />
-				<MoonIcon aria-hidden="true" className="hidden dark:block" />
-				Theme
-			</DropdownMenuSubTrigger>
-			<DropdownMenuSubContent>
-				<DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-					{THEMES.map(({ value, label, Icon }) => (
-						<DropdownMenuRadioItem key={value} value={value}>
-							<Icon aria-hidden="true" />
-							{label}
-						</DropdownMenuRadioItem>
-					))}
-				</DropdownMenuRadioGroup>
-			</DropdownMenuSubContent>
-		</DropdownMenuSub>
-	);
 };
 
 // keep the menu open while signing out so the pending state stays visible
 const handleSignOutSelect = (event: Event) => event.preventDefault();
 
 // Avatar trigger with the account menu: Dashboard, Settings (opens the settings dialog),
-// Admin, Theme and Sign out.
+// Admin and Sign out.
 const UserButtonMenu = ({
 	user,
 	roles,
 	isAdmin,
-	showThemeToggle,
 	className,
 	...props
 }: UserButtonMenuProps) => {
@@ -145,7 +104,6 @@ const UserButtonMenu = ({
 							</Link>
 						</DropdownMenuItem>
 					)}
-					{showThemeToggle && <ThemeMenu />}
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
 				<SignOutButton asChild>

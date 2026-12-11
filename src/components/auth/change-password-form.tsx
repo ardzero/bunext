@@ -11,6 +11,7 @@ import {
 	FieldError,
 	FieldGroup,
 	FieldLabel,
+	FieldSeparator,
 } from "@/components/ui/field";
 import { Spinner } from "@/components/utils/spinner";
 import { setPassword } from "@/actions/password";
@@ -125,6 +126,7 @@ const ChangePasswordForm = (props: ChangePasswordFormProps) => {
 							/>
 							<FieldError {...form.getErrorProps("currentPassword")} />
 						</Field>
+						<FieldSeparator />
 						<Field
 							data-invalid={Boolean(form.fieldErrors.newPassword) || undefined}
 						>
