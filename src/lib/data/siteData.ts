@@ -9,7 +9,7 @@ export const siteData: TSiteData = {
     baseUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://bunext.ardzero.com",
     description:
         'BUNEXT is a opinionated Next.js 16 Starter Template setup with tailwindV4, shadcn, bun, next-themes, nuqs, react motion, feature flags, metadata generator, custom image components with lazy loading and auto generated placeholder, qr code generator, unique code generator etc.',
-    ogImage: { src: "/ogImage.jpg", alt: "BUNEXT", width: 1200, height: 630 },
+    ogImage: { src: "/ogImage.jpg", alt: "BUNEXT", width: 1320, height: 600 },
     metadata_color: {
         light: "#FFEECD",
         dark: "#FFEECD",
