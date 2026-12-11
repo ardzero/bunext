@@ -73,8 +73,8 @@ const AccountSettingsShell = ({
 			className={cn("flex min-h-0 flex-col md:flex-row", className)}
 			{...props}
 		>
-			<aside className="flex shrink-0 flex-col gap-3 border-b px-4 pt-4 pb-3 md:w-60 md:gap-5 md:border-r md:border-b-0 md:p-5">
-				<p className="pr-12 font-clash text-2xl leading-none font-semibold uppercase md:pr-0">
+			<aside className="flex shrink-0 flex-col gap-3 border-b px-4 pt-4 pb-3 md:w-64 md:gap-6 md:border-r md:border-b-0 md:px-4 md:py-6">
+				<p className="pr-12 text-3xl leading-none font-semibold tracking-tight md:px-3 md:pr-3">
 					Settings
 				</p>
 				<nav
@@ -93,9 +93,9 @@ const AccountSettingsShell = ({
 								data-active={isActive}
 								data-destructive={isDestructive}
 								onClick={handleClick}
-								className="flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted-foreground ring-1 ring-transparent outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[active=true]:bg-primary/15 data-[active=true]:text-foreground data-[active=true]:ring-primary [&[data-destructive=true]>svg]:text-destructive"
+								className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] font-medium whitespace-nowrap text-foreground/80 outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[active=true]:bg-muted data-[active=true]:text-foreground [&[data-destructive=true]>svg]:text-destructive"
 							>
-								<Icon aria-hidden="true" className="size-4" />
+								<Icon aria-hidden="true" className="size-[1.125rem]" />
 								{label}
 							</button>
 						);
@@ -103,11 +103,12 @@ const AccountSettingsShell = ({
 				</nav>
 			</aside>
 			<div className="flex min-h-0 min-w-0 flex-1 flex-col">
-				<div className="hidden h-16 shrink-0 items-center gap-2 border-b px-6 text-sm text-muted-foreground md:flex">
+				{/* the dialog's close button sits at the right end of this bar */}
+				<div className="hidden h-16 shrink-0 items-center gap-2.5 border-b px-6 pr-16 font-medium text-foreground/80 md:flex">
 					<ActiveIcon aria-hidden="true" className="size-4" />
 					{activeLabel}
 				</div>
-				<div className="min-h-0 flex-1 overflow-y-auto p-4 md:px-12 md:py-10">
+				<div className="min-h-0 flex-1 overflow-y-auto p-4 md:px-16 md:py-10">
 					{openedSections.map((section) => {
 						const { label, description } = SECTION_META[section];
 						const Panel = ACCOUNT_PANELS[section];
@@ -116,18 +117,19 @@ const AccountSettingsShell = ({
 								key={section}
 								aria-labelledby={`account-section-${section}`}
 								hidden={section !== activeSection}
-								className="flex max-w-2xl flex-col gap-6"
+								className="flex max-w-3xl flex-col gap-8"
 							>
-								<header className="flex flex-col gap-2">
-									<h2
-										id={`account-section-${section}`}
-										className="font-clash text-4xl leading-[.85] font-semibold uppercase md:text-5xl"
-									>
+								<header className="flex flex-col gap-1">
+									{/* the bar above shows the visible title */}
+									<h2 id={`account-section-${section}`} className="sr-only">
 										{label}
 									</h2>
 									<p className="text-sm text-muted-foreground">{description}</p>
 								</header>
-								<Panel />
+								{/* a divider between the tab's groups */}
+								<div className="flex flex-col divide-y *:py-8 *:first:pt-0 *:last:pb-0">
+									<Panel />
+								</div>
 							</section>
 						);
 					})}

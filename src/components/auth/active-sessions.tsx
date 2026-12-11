@@ -2,26 +2,26 @@
 
 import { useState, useTransition } from "react";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
-import { MonitorIcon, RefreshCwIcon, SmartphoneIcon } from "lucide-react";
-import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
-	Card,
-	CardAction,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+	MonitorIcon,
+	RefreshCwIcon,
+	SmartphoneIcon,
+	XIcon,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
-import { cn } from "@/lib/utils";
 import {
 	deviceSettingsQuery,
 	useRefreshAccountSettings,
 } from "./account-settings-state";
 import { getAuthErrorMessage } from "./auth-error";
+import {
+	SettingsGroup,
+	SettingsGroupHeader,
+	SettingsListLabel,
+} from "./settings-layout";
 
 type SessionItem = {
 	id: string;
@@ -61,21 +61,94 @@ const parseUserAgent = (userAgent?: string | null): ParsedDevice => {
 	};
 };
 
-type ActiveSessionsProps = React.ComponentProps<typeof Card> & {
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
+	dateStyle: "medium",
+	timeStyle: "short",
+});
+
+type SessionRowProps = {
+	session: SessionItem;
+	// set for other devices: shows the sign-out (X) button
+	onRevoke?: (token: string, deviceLabel: string) => void;
+	isRevoking?: boolean;
+	isDisabled?: boolean;
+};
+
+// "macOS • Chrome" over "IP • Last active <date>"
+const SessionRow = ({
+	session,
+	onRevoke,
+	isRevoking = false,
+	isDisabled = false,
+}: SessionRowProps) => {
+	const device = parseUserAgent(session.userAgent);
+	const deviceLabel = `${device.browser} on ${device.os}`;
+	const DeviceIcon = device.isMobile ? SmartphoneIcon : MonitorIcon;
+	const lastActive = new Date(session.updatedAt);
+	const handleRevoke = () => onRevoke?.(session.token, deviceLabel);
+
+	return (
+		<li className="flex items-center gap-3">
+			<DeviceIcon
+				aria-hidden="true"
+				className="size-5 shrink-0 text-muted-foreground"
+			/>
+			<div className="flex min-w-0 flex-1 flex-col">
+				<span className="truncate">
+					{device.os} • {device.browser}
+				</span>
+				<span className="truncate text-sm text-muted-foreground">
+					{session.ipAddress && <>{session.ipAddress} • </>}
+					Last active{" "}
+					<time dateTime={lastActive.toISOString()} suppressHydrationWarning>
+						{dateFormatter.format(lastActive)}
+					</time>
+				</span>
+			</div>
+			{onRevoke && (
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					aria-label={`Sign out ${deviceLabel}`}
+					title="Sign out"
+					aria-busy={isRevoking || undefined}
+					disabled={isDisabled}
+					onClick={handleRevoke}
+				>
+					{isRevoking ? <Spinner /> : <XIcon aria-hidden="true" />}
+				</Button>
+			)}
+		</li>
+	);
+};
+
+type ActiveSessionsProps = React.ComponentProps<typeof SettingsGroup> & {
 	sessions: SessionItem[];
 	currentSessionId: string;
 };
 
+// Devices where the user is signed in: this one first, then the rest, each
+// with its own sign-out button, plus "Sign out other devices".
 const ActiveSessions = ({
 	sessions,
 	currentSessionId,
-	className,
 	...props
 }: ActiveSessionsProps) => {
 	const refreshSettings = useRefreshAccountSettings();
 	const queryClient = useQueryClient();
 	const isRefreshing =
 		useIsFetching({ queryKey: deviceSettingsQuery.queryKey }) > 0;
+	const [isPending, startTransition] = useTransition();
+	// a session token, or "others" for "Sign out other devices"
+	const [pendingTarget, setPendingTarget] = useState<string | null>(null);
+
+	const currentSession = sessions.find(
+		(session) => session.id === currentSessionId,
+	);
+	const otherSessions = sessions.filter(
+		(session) => session.id !== currentSessionId,
+	);
 
 	// refetch only the device list, e.g. after signing in somewhere else
 	const handleRefresh = async () => {
@@ -89,26 +162,12 @@ const ActiveSessions = ({
 			toast.error("Couldn't refresh devices. Try again.");
 		}
 	};
-	const [isPending, startTransition] = useTransition();
-	const [pendingToken, setPendingToken] = useState<string | null>(null);
-	const dateFormatter = new Intl.DateTimeFormat(undefined, {
-		dateStyle: "medium",
-		timeStyle: "short",
-	});
-
-	const sortedSessions = [...sessions].sort(
-		(a, b) =>
-			Number(b.id === currentSessionId) - Number(a.id === currentSessionId),
-	);
-	const hasOtherSessions = sessions.some(
-		(session) => session.id !== currentSessionId,
-	);
 
 	const handleRevoke = (token: string, deviceLabel: string) =>
 		startTransition(async () => {
-			setPendingToken(token);
+			setPendingTarget(token);
 			const { error } = await authClient.revokeSession({ token });
-			setPendingToken(null);
+			setPendingTarget(null);
 			if (error) {
 				toast.error(getAuthErrorMessage(error));
 				return;
@@ -117,95 +176,82 @@ const ActiveSessions = ({
 			refreshSettings(["devices"]);
 		});
 
-	return (
-		<Card data-slot="active-sessions" className={cn(className)} {...props}>
-			<CardHeader>
-				<CardTitle>Active sessions</CardTitle>
-				<CardDescription>Devices where you&apos;re signed in.</CardDescription>
-				<CardAction>
-					<Button
-						variant="ghost"
-						size="icon"
-						aria-label="Refresh devices"
-						title="Refresh devices"
-						disabled={isRefreshing}
-						onClick={handleRefresh}
-					>
-						<RefreshCwIcon
-							aria-hidden="true"
-							data-spinning={isRefreshing}
-							className="data-[spinning=true]:animate-spin"
-						/>
-					</Button>
-				</CardAction>
-			</CardHeader>
-			<CardContent className="flex flex-col gap-4">
-				<ul className="flex flex-col divide-y">
-					{sortedSessions.map((session) => {
-						const device = parseUserAgent(session.userAgent);
-						const deviceLabel = `${device.browser} on ${device.os}`;
-						const DeviceIcon = device.isMobile ? SmartphoneIcon : MonitorIcon;
-						const isCurrent = session.id === currentSessionId;
-						const isItemPending = isPending && pendingToken === session.token;
-						const lastActive = new Date(session.updatedAt);
+	const handleRevokeOthers = () =>
+		startTransition(async () => {
+			setPendingTarget("others");
+			const { error } = await authClient.revokeOtherSessions();
+			setPendingTarget(null);
+			if (error) {
+				toast.error(getAuthErrorMessage(error));
+				return;
+			}
+			toast.success("Signed out of all other devices");
+			refreshSettings(["devices"]);
+		});
 
-						return (
-							<li
+	const isRevokingOthers = isPending && pendingTarget === "others";
+
+	return (
+		<SettingsGroup data-slot="active-sessions" {...props}>
+			<SettingsGroupHeader
+				title="Active sessions"
+				description="Devices where you're signed in."
+				action={
+					<>
+						<Button
+							variant="ghost"
+							size="icon"
+							aria-label="Refresh devices"
+							title="Refresh devices"
+							disabled={isRefreshing}
+							onClick={handleRefresh}
+						>
+							<RefreshCwIcon
+								aria-hidden="true"
+								data-spinning={isRefreshing}
+								className="data-[spinning=true]:animate-spin"
+							/>
+						</Button>
+						<Button
+							type="button"
+							variant="destructive"
+							aria-busy={isRevokingOthers || undefined}
+							disabled={isPending || otherSessions.length === 0}
+							onClick={handleRevokeOthers}
+						>
+							{isRevokingOthers && <Spinner />}
+							Sign out other devices
+						</Button>
+					</>
+				}
+			/>
+			{currentSession && (
+				<div className="flex flex-col gap-3">
+					<SettingsListLabel>Current device</SettingsListLabel>
+					<ul>
+						<SessionRow session={currentSession} />
+					</ul>
+				</div>
+			)}
+			<div className="flex flex-col gap-3">
+				<SettingsListLabel>Other devices</SettingsListLabel>
+				{otherSessions.length > 0 ? (
+					<ul className="flex flex-col gap-4">
+						{otherSessions.map((session) => (
+							<SessionRow
 								key={session.id}
-								className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
-							>
-								<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-									<DeviceIcon aria-hidden="true" className="size-4" />
-								</div>
-								<div className="flex min-w-0 flex-1 flex-col">
-									<div className="flex min-w-0 flex-wrap items-center gap-2">
-										<span className="min-w-0 truncate font-medium">
-											{deviceLabel}
-										</span>
-										{isCurrent && (
-											<Badge variant="secondary">This device</Badge>
-										)}
-									</div>
-									{session.ipAddress && (
-										<span className="truncate text-muted-foreground">
-											{session.ipAddress}
-										</span>
-									)}
-									<span className="truncate text-muted-foreground">
-										Last active{" "}
-										<time
-											dateTime={lastActive.toISOString()}
-											suppressHydrationWarning
-										>
-											{dateFormatter.format(lastActive)}
-										</time>
-									</span>
-								</div>
-								{!isCurrent && (
-									<Button
-										type="button"
-										variant="outline"
-										size="sm"
-										aria-label={`Sign out ${deviceLabel}`}
-										aria-busy={isItemPending || undefined}
-										disabled={isPending}
-										onClick={() => handleRevoke(session.token, deviceLabel)}
-									>
-										{isItemPending && <Spinner />}
-										Sign out
-									</Button>
-								)}
-							</li>
-						);
-					})}
-				</ul>
-				{!hasOtherSessions && (
-					<p className="text-sm text-muted-foreground">
-						No other active sessions.
-					</p>
+								session={session}
+								onRevoke={handleRevoke}
+								isRevoking={isPending && pendingTarget === session.token}
+								isDisabled={isPending}
+							/>
+						))}
+					</ul>
+				) : (
+					<p className="text-sm">No other devices.</p>
 				)}
-			</CardContent>
-		</Card>
+			</div>
+		</SettingsGroup>
 	);
 };
 

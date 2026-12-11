@@ -49,6 +49,20 @@ export const signInRateLimitKeys = (email: string, ip: string) => ({
 	address: `sign-in-address:${normalizeEmail(email)}`,
 });
 
+// Rows older than this are past every window above (and the per-action rules
+// elsewhere, at most 1 hour), so deleting them never resets a live counter.
+// Keep it longer than the longest RateLimitRule window.
+const PRUNE_AFTER_MS = 24 * 60 * 60 * 1000;
+// prune on about 1 in 100 calls: no cron, and the table stays small
+const PRUNE_CHANCE = 0.01;
+
+// Deletes counters nobody has used for a day, so stored addresses and IPs
+// don't pile up forever.
+const pruneStaleRateLimits = (now: number) =>
+	db
+		.delete(emailRateLimit)
+		.where(sql`${emailRateLimit.windowStart} < ${now - PRUNE_AFTER_MS}`);
+
 // Counts one request for `key` and returns whether it is within the limit.
 // One atomic upsert, so concurrent requests cannot both slip under the cap.
 export const consumeRateLimit = async (
@@ -56,6 +70,7 @@ export const consumeRateLimit = async (
 	{ window, max }: RateLimitRule,
 	now = Date.now(),
 ) => {
+	if (Math.random() < PRUNE_CHANCE) await pruneStaleRateLimits(now);
 	const windowStart = now - window * 1000;
 	const isExpired = sql`${emailRateLimit.windowStart} < ${windowStart}`;
 

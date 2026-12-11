@@ -60,7 +60,7 @@ const AccountSettingsDialog = () => {
 				<DialogContent
 					showCloseButton={false}
 					onCloseAutoFocus={handleCloseAutoFocus}
-					className="flex h-svh max-w-full flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-full md:h-[min(90svh,48rem)] md:max-w-5xl md:rounded-xl"
+					className="flex h-svh max-w-full flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-full md:h-[min(85svh,38rem)] md:max-w-5xl md:rounded-xl"
 				>
 					<DialogTitle className="sr-only">Account settings</DialogTitle>
 					<DialogDescription className="sr-only">
@@ -77,7 +77,8 @@ const AccountSettingsDialog = () => {
 							variant="ghost"
 							size="icon"
 							aria-label="Close settings"
-							className="absolute top-2.5 right-3 rounded-full border md:top-3"
+							// centered in the shell's 4rem header bar from `md` up
+							className="absolute top-3 right-3 md:top-4 md:right-4"
 						>
 							<XIcon aria-hidden="true" />
 						</Button>

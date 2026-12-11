@@ -6,14 +6,6 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
-import {
 	Field,
 	FieldDescription,
 	FieldError,
@@ -23,12 +15,12 @@ import {
 import { Spinner } from "@/components/utils/spinner";
 import { setPassword } from "@/actions/password";
 import { authClient } from "@/lib/auth/auth-client";
-import { cn } from "@/lib/utils";
 import { useRefreshAccountSettings } from "./account-settings-state";
 import { AuthError, getAuthErrorMessage } from "./auth-error";
 import { settingsHref, signInHref } from "./auth-paths";
 import { PasswordInput } from "./password-input";
 import { PASSWORD_MIN_LENGTH, passwordSchema } from "./schemas";
+import { SettingsGroup, SettingsRow, useInlineEdit } from "./settings-layout";
 import { SignOutButton } from "./sign-out-button";
 import { useAuthForm } from "./use-auth-form";
 
@@ -43,13 +35,13 @@ const changePasswordSchema = z
 		path: ["confirmPassword"],
 	});
 
-type ChangePasswordFormProps = React.ComponentProps<typeof Card>;
+type ChangePasswordFormProps = React.ComponentProps<typeof SettingsGroup>;
 
-const ChangePasswordForm = ({
-	className,
-	...props
-}: ChangePasswordFormProps) => {
+// Password row with the change form behind an Edit button.
+const ChangePasswordForm = (props: ChangePasswordFormProps) => {
 	const refreshSettings = useRefreshAccountSettings();
+	const { isEditing, startEditing, stopEditing, editButtonRef } =
+		useInlineEdit();
 
 	const form = useAuthForm({
 		schema: changePasswordSchema,
@@ -75,24 +67,42 @@ const ChangePasswordForm = ({
 
 			toast.success("Password changed. Other sessions were signed out.");
 			formElement.reset();
+			stopEditing();
 			// other devices were signed out
 			refreshSettings(["devices"]);
 		},
 	});
 
-	const formId = form.fieldId("form");
+	const handleCancel = () => {
+		form.clearErrors();
+		stopEditing();
+	};
 
 	return (
-		<Card data-slot="change-password-form" className={cn(className)} {...props}>
-			<CardHeader>
-				<CardTitle>Password</CardTitle>
-				<CardDescription>
-					Changing your password signs you out of other devices.
-				</CardDescription>
-			</CardHeader>
-			<CardContent>
+		<SettingsGroup data-slot="change-password-form" {...props}>
+			<SettingsRow
+				label="Password"
+				description="Changing it signs you out of other devices."
+			>
+				{!isEditing && (
+					<>
+						<span aria-hidden="true" className="text-sm tracking-widest">
+							••••••••
+						</span>
+						<Button
+							ref={editButtonRef}
+							type="button"
+							variant="secondary"
+							aria-label="Change password"
+							onClick={startEditing}
+						>
+							Edit
+						</Button>
+					</>
+				)}
+			</SettingsRow>
+			{isEditing && (
 				<form
-					id={formId}
 					noValidate
 					aria-busy={form.isPending || undefined}
 					className="flex flex-col gap-4"
@@ -109,6 +119,7 @@ const ChangePasswordForm = ({
 							</FieldLabel>
 							<PasswordInput
 								autoComplete="current-password"
+								autoFocus
 								disabled={form.isPending}
 								{...form.getFieldProps("currentPassword")}
 							/>
@@ -150,15 +161,23 @@ const ChangePasswordForm = ({
 						</Field>
 					</FieldGroup>
 					<AuthError>{form.formError}</AuthError>
+					<div className="flex justify-end gap-2">
+						<Button
+							type="button"
+							variant="ghost"
+							disabled={form.isPending}
+							onClick={handleCancel}
+						>
+							Cancel
+						</Button>
+						<Button type="submit" disabled={form.isPending}>
+							{form.isPending && <Spinner />}
+							Change password
+						</Button>
+					</div>
 				</form>
-			</CardContent>
-			<CardFooter className="justify-end">
-				<Button type="submit" form={formId} disabled={form.isPending}>
-					{form.isPending && <Spinner />}
-					Change password
-				</Button>
-			</CardFooter>
-		</Card>
+			)}
+		</SettingsGroup>
 	);
 };
 
@@ -172,14 +191,15 @@ const setPasswordSchema = z
 		path: ["confirmPassword"],
 	});
 
-type SetPasswordFormProps = React.ComponentProps<typeof Card>;
+type SetPasswordFormProps = React.ComponentProps<typeof SettingsGroup>;
 
 // For accounts that sign in with a provider or an email link only.
-const SetPasswordForm = ({ className, ...props }: SetPasswordFormProps) => {
+const SetPasswordForm = (props: SetPasswordFormProps) => {
 	const refreshSettings = useRefreshAccountSettings();
 	// where the user comes back to after signing in again
 	const pathname = usePathname();
-	const [isOpen, setIsOpen] = useState(false);
+	const { isEditing, startEditing, stopEditing, editButtonRef } =
+		useInlineEdit();
 	// the session is too old to add a password; signing in again makes a fresh one
 	const [needsSignIn, setNeedsSignIn] = useState(false);
 
@@ -195,99 +215,104 @@ const SetPasswordForm = ({ className, ...props }: SetPasswordFormProps) => {
 
 			toast.success("Password set. You can now sign in with it.");
 			formElement.reset();
+			stopEditing();
 			refreshSettings(["sign-in"]);
 		},
 	});
 
 	const formId = form.fieldId("form");
 
-	const handleOpen = () => setIsOpen(true);
 	const handleCancel = () => {
-		setIsOpen(false);
 		setNeedsSignIn(false);
 		form.clearErrors();
+		stopEditing();
 	};
 
 	return (
-		<Card data-slot="set-password-form" className={cn(className)} {...props}>
-			<CardHeader>
-				<CardTitle>Password</CardTitle>
-				<CardDescription>
-					You sign in with a provider or an email link. Set a password to sign
-					in with your email and password too.
-				</CardDescription>
-			</CardHeader>
-			{isOpen ? (
-				<>
-					<CardContent>
-						<form
-							id={formId}
-							noValidate
-							aria-busy={form.isPending || undefined}
-							className="flex flex-col gap-4"
-							onSubmit={form.handleSubmit}
+		<SettingsGroup data-slot="set-password-form" {...props}>
+			<SettingsRow
+				label="Password"
+				description="Set one to sign in with your email and password too."
+			>
+				{!isEditing && (
+					<>
+						<span className="text-sm text-muted-foreground">Not set</span>
+						<Button
+							ref={editButtonRef}
+							type="button"
+							variant="secondary"
+							aria-expanded={false}
+							aria-controls={formId}
+							onClick={startEditing}
 						>
-							<FieldGroup className="gap-4">
-								<Field
-									data-invalid={
-										Boolean(form.fieldErrors.newPassword) || undefined
-									}
-								>
-									<FieldLabel htmlFor={form.fieldId("newPassword")}>
-										New password
-									</FieldLabel>
-									<PasswordInput
-										autoComplete="new-password"
-										autoFocus
-										disabled={form.isPending}
-										{...form.getFieldProps("newPassword")}
-									/>
-									{form.fieldErrors.newPassword ? (
-										<FieldError {...form.getErrorProps("newPassword")} />
-									) : (
-										<FieldDescription>
-											At least {PASSWORD_MIN_LENGTH} characters.
-										</FieldDescription>
-									)}
-								</Field>
-								<Field
-									data-invalid={
-										Boolean(form.fieldErrors.confirmPassword) || undefined
-									}
-								>
-									<FieldLabel htmlFor={form.fieldId("confirmPassword")}>
-										Confirm password
-									</FieldLabel>
-									<PasswordInput
-										autoComplete="new-password"
-										disabled={form.isPending}
-										{...form.getFieldProps("confirmPassword")}
-									/>
-									<FieldError {...form.getErrorProps("confirmPassword")} />
-								</Field>
-							</FieldGroup>
-							{form.formError && (
-								<AuthError>
-									{form.formError}
-									{needsSignIn && (
-										<>
-											{" "}
-											<SignOutButton
-												variant="link"
-												redirectTo={signInHref(
-													settingsHref(pathname, "sign-in"),
-												)}
-												className="h-auto p-0 text-sm text-destructive underline"
-											>
-												Sign in again
-											</SignOutButton>
-										</>
-									)}
-								</AuthError>
+							Set password
+						</Button>
+					</>
+				)}
+			</SettingsRow>
+			{isEditing && (
+				<form
+					id={formId}
+					noValidate
+					aria-busy={form.isPending || undefined}
+					className="flex flex-col gap-4"
+					onSubmit={form.handleSubmit}
+				>
+					<FieldGroup className="gap-4">
+						<Field
+							data-invalid={Boolean(form.fieldErrors.newPassword) || undefined}
+						>
+							<FieldLabel htmlFor={form.fieldId("newPassword")}>
+								New password
+							</FieldLabel>
+							<PasswordInput
+								autoComplete="new-password"
+								autoFocus
+								disabled={form.isPending}
+								{...form.getFieldProps("newPassword")}
+							/>
+							{form.fieldErrors.newPassword ? (
+								<FieldError {...form.getErrorProps("newPassword")} />
+							) : (
+								<FieldDescription>
+									At least {PASSWORD_MIN_LENGTH} characters.
+								</FieldDescription>
 							)}
-						</form>
-					</CardContent>
-					<CardFooter className="justify-end gap-2">
+						</Field>
+						<Field
+							data-invalid={
+								Boolean(form.fieldErrors.confirmPassword) || undefined
+							}
+						>
+							<FieldLabel htmlFor={form.fieldId("confirmPassword")}>
+								Confirm password
+							</FieldLabel>
+							<PasswordInput
+								autoComplete="new-password"
+								disabled={form.isPending}
+								{...form.getFieldProps("confirmPassword")}
+							/>
+							<FieldError {...form.getErrorProps("confirmPassword")} />
+						</Field>
+					</FieldGroup>
+					{form.formError && (
+						<AuthError>
+							{form.formError}
+							{needsSignIn && (
+								<>
+									{" "}
+									<SignOutButton
+										variant="link"
+										redirectTo={signInHref(settingsHref(pathname, "sign-in"))}
+										className="h-auto p-0 text-sm text-destructive underline"
+									>
+										Sign in again
+									</SignOutButton>
+								</>
+							)}
+						</AuthError>
+					)}
+					<div className="flex justify-end gap-2">
 						<Button
 							type="button"
 							variant="ghost"
@@ -296,25 +321,14 @@ const SetPasswordForm = ({ className, ...props }: SetPasswordFormProps) => {
 						>
 							Cancel
 						</Button>
-						<Button type="submit" form={formId} disabled={form.isPending}>
+						<Button type="submit" disabled={form.isPending}>
 							{form.isPending && <Spinner />}
 							Set password
 						</Button>
-					</CardFooter>
-				</>
-			) : (
-				<CardFooter className="justify-end">
-					<Button
-						type="button"
-						aria-expanded={false}
-						aria-controls={formId}
-						onClick={handleOpen}
-					>
-						Set password
-					</Button>
-				</CardFooter>
+					</div>
+				</form>
 			)}
-		</Card>
+		</SettingsGroup>
 	);
 };
 

@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth/auth";
 import { PROVIDER_IDS } from "@/lib/auth/provider-ids";
+import { consumeRateLimit, type RateLimitRule } from "@/lib/auth/rate-limit";
 import {
 	fetchProviderImage,
 	findProviderAvatar,
@@ -11,6 +12,10 @@ import {
 import { requireSession } from "@/lib/auth/session";
 
 type ProviderAvatarResult = { error: string } | { error?: undefined };
+
+// Server actions skip Better Auth's HTTP rate limiter, and each refresh calls
+// the provider (refreshing tokens when needed), so cap refreshes per user.
+const AVATAR_REFRESH_RATE_LIMIT: RateLimitRule = { window: 60 * 15, max: 10 };
 
 const isProviderId = (value: string): value is (typeof PROVIDER_IDS)[number] =>
 	(PROVIDER_IDS as readonly string[]).includes(value);
@@ -52,6 +57,14 @@ export const refreshProviderAvatar = async (
 ): Promise<ProviderAvatarResult> => {
 	const { user } = await requireSession();
 	if (!isProviderId(providerId)) return { error: "Unknown provider." };
+
+	const isWithinLimit = await consumeRateLimit(
+		`avatar-refresh:${user.id}`,
+		AVATAR_REFRESH_RATE_LIMIT,
+	);
+	if (!isWithinLimit) {
+		return { error: "Too many refreshes. Wait a few minutes and try again." };
+	}
 
 	const requestHeaders = await headers();
 	const account = await findConnectedAccount(requestHeaders, providerId);
