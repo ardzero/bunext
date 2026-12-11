@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils";
+import { useRefreshAccountSettings } from "./account-settings-state";
 import { AuthError } from "./auth-error";
 import { nameSchema } from "./schemas";
 import { useAuthForm } from "./use-auth-form";
@@ -36,7 +36,7 @@ type ProfileFormProps = React.ComponentProps<typeof Card> & {
 };
 
 const ProfileForm = ({ user, className, ...props }: ProfileFormProps) => {
-	const router = useRouter();
+	const refreshSettings = useRefreshAccountSettings();
 
 	const form = useAuthForm({
 		schema: profileSchema,
@@ -47,7 +47,7 @@ const ProfileForm = ({ user, className, ...props }: ProfileFormProps) => {
 				return;
 			}
 			toast.success("Profile updated");
-			router.refresh();
+			refreshSettings(["profile"], { refreshPage: true });
 		},
 	});
 

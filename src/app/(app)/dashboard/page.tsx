@@ -1,7 +1,10 @@
+import { HomeIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { UserButton } from "@/components/auth/user-button";
 import { Badge } from "@/components/ui/badge";
 import {
 	Card,
+	CardAction,
 	CardContent,
 	CardDescription,
 	CardHeader,
@@ -9,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { parseRoles } from "@/lib/auth/roles";
 import { requireSession } from "@/lib/auth/session";
+import { PageLink } from "../page-link";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -18,20 +22,19 @@ const DashboardPage = async () => {
 
 	return (
 		<>
-			<div className="flex flex-col gap-1">
-				<h1 className="text-2xl font-semibold tracking-tight">
-					Welcome{user.name ? `, ${user.name}` : ""}
-				</h1>
-				<p className="text-sm text-muted-foreground">
-					You&apos;re signed in. Build your app here.
-				</p>
-			</div>
-			<Card className="max-w-xl">
+			<PageLink href="/">
+				<HomeIcon aria-hidden="true" />
+				Go home
+			</PageLink>
+			<Card className="w-full">
 				<CardHeader>
 					<CardTitle>Session</CardTitle>
 					<CardDescription>
 						Read on the server with requireSession().
 					</CardDescription>
+					<CardAction>
+						<UserButton />
+					</CardAction>
 				</CardHeader>
 				<CardContent>
 					<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">

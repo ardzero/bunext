@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,10 +15,11 @@ import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
 import type { ProviderId } from "@/lib/auth/provider-ids";
 import { cn } from "@/lib/utils";
+import { useRefreshAccountSettings } from "./account-settings-state";
 import { AuthError, getAuthErrorMessage } from "./auth-error";
+import { settingsHref } from "./auth-paths";
+import { SignInAgain } from "./sign-in-again";
 import { PROVIDER_ICONS, type SocialProvider } from "./social-buttons";
-
-const ACCOUNT_PATH = "/account";
 
 type LinkedAccount = { id: string; providerId: string; accountId: string };
 
@@ -36,11 +37,14 @@ const ConnectedAccounts = ({
 	className,
 	...props
 }: ConnectedAccountsProps) => {
-	const router = useRouter();
+	const refreshSettings = useRefreshAccountSettings();
+	const pathname = usePathname();
 	const [isPending, startTransition] = useTransition();
 	const [pendingProvider, setPendingProvider] = useState<ProviderId | null>(
 		null,
 	);
+	// linking and unlinking both need a fresh session (an old one could be stolen)
+	const [needsSignIn, setNeedsSignIn] = useState(false);
 
 	if (providers.length === 0) return null;
 
@@ -49,14 +53,20 @@ const ConnectedAccounts = ({
 	const handleConnect = (provider: SocialProvider) =>
 		startTransition(async () => {
 			setPendingProvider(provider.id);
+			// come back to this page with the sign-in tab open
+			const returnHref = settingsHref(pathname, "sign-in");
 			const { error: linkError } = await authClient.linkSocial({
 				provider: provider.id,
-				callbackURL: ACCOUNT_PATH,
-				errorCallbackURL: ACCOUNT_PATH,
+				callbackURL: returnHref,
+				errorCallbackURL: returnHref,
 			});
 			// on success the browser is already navigating to the provider
 			if (!linkError) return;
 			setPendingProvider(null);
+			if (linkError.code === "SESSION_NOT_FRESH") {
+				setNeedsSignIn(true);
+				return;
+			}
 			toast.error(getAuthErrorMessage(linkError));
 		});
 
@@ -68,11 +78,15 @@ const ConnectedAccounts = ({
 			});
 			setPendingProvider(null);
 			if (unlinkError) {
+				if (unlinkError.code === "SESSION_NOT_FRESH") {
+					setNeedsSignIn(true);
+					return;
+				}
 				toast.error(getAuthErrorMessage(unlinkError));
 				return;
 			}
 			toast.success(`${provider.label} disconnected`);
-			router.refresh();
+			refreshSettings(["sign-in", "profile"]);
 		});
 
 	return (
@@ -83,6 +97,7 @@ const ConnectedAccounts = ({
 			</CardHeader>
 			<CardContent className="flex flex-col gap-4">
 				<AuthError code={error} />
+				{needsSignIn && <SignInAgain section="sign-in" />}
 				<ul className="flex flex-col divide-y">
 					{providers.map((provider) => {
 						const Icon = PROVIDER_ICONS[provider.id];

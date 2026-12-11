@@ -1,7 +1,6 @@
 "use server";
 
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth/auth";
 import { PROVIDER_IDS } from "@/lib/auth/provider-ids";
 import {
@@ -43,7 +42,6 @@ export const selectProviderAvatar = async (
 		headers: requestHeaders,
 		body: { image: avatar.imageUrl },
 	});
-	revalidatePath("/account");
 	return {};
 };
 
@@ -90,6 +88,5 @@ export const refreshProviderAvatar = async (
 			body: { image: imageUrl },
 		});
 	}
-	revalidatePath("/account");
 	return {};
 };

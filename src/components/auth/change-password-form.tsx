@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -24,8 +24,9 @@ import { Spinner } from "@/components/utils/spinner";
 import { setPassword } from "@/actions/password";
 import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils";
+import { useRefreshAccountSettings } from "./account-settings-state";
 import { AuthError, getAuthErrorMessage } from "./auth-error";
-import { signInHref } from "./auth-paths";
+import { settingsHref, signInHref } from "./auth-paths";
 import { PasswordInput } from "./password-input";
 import { PASSWORD_MIN_LENGTH, passwordSchema } from "./schemas";
 import { SignOutButton } from "./sign-out-button";
@@ -48,7 +49,7 @@ const ChangePasswordForm = ({
 	className,
 	...props
 }: ChangePasswordFormProps) => {
-	const router = useRouter();
+	const refreshSettings = useRefreshAccountSettings();
 
 	const form = useAuthForm({
 		schema: changePasswordSchema,
@@ -74,7 +75,8 @@ const ChangePasswordForm = ({
 
 			toast.success("Password changed. Other sessions were signed out.");
 			formElement.reset();
-			router.refresh();
+			// other devices were signed out
+			refreshSettings(["devices"]);
 		},
 	});
 
@@ -170,14 +172,13 @@ const setPasswordSchema = z
 		path: ["confirmPassword"],
 	});
 
-// where the user comes back to after signing in again
-const ACCOUNT_PATH = "/account";
-
 type SetPasswordFormProps = React.ComponentProps<typeof Card>;
 
 // For accounts that sign in with a provider or an email link only.
 const SetPasswordForm = ({ className, ...props }: SetPasswordFormProps) => {
-	const router = useRouter();
+	const refreshSettings = useRefreshAccountSettings();
+	// where the user comes back to after signing in again
+	const pathname = usePathname();
 	const [isOpen, setIsOpen] = useState(false);
 	// the session is too old to add a password; signing in again makes a fresh one
 	const [needsSignIn, setNeedsSignIn] = useState(false);
@@ -194,7 +195,7 @@ const SetPasswordForm = ({ className, ...props }: SetPasswordFormProps) => {
 
 			toast.success("Password set. You can now sign in with it.");
 			formElement.reset();
-			router.refresh();
+			refreshSettings(["sign-in"]);
 		},
 	});
 
@@ -273,7 +274,9 @@ const SetPasswordForm = ({ className, ...props }: SetPasswordFormProps) => {
 											{" "}
 											<SignOutButton
 												variant="link"
-												redirectTo={signInHref(ACCOUNT_PATH)}
+												redirectTo={signInHref(
+													settingsHref(pathname, "sign-in"),
+												)}
 												className="h-auto p-0 text-sm text-destructive underline"
 											>
 												Sign in again

@@ -1,7 +1,6 @@
 "use server";
 
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { APIError } from "better-auth/api";
 import { passwordSchema } from "@/components/auth/schemas";
 import { auth } from "@/lib/auth/auth";
@@ -62,6 +61,5 @@ export const setPassword = async (
 		throw error;
 	}
 
-	revalidatePath("/account");
 	return {};
 };

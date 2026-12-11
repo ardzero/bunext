@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { MonitorIcon, SmartphoneIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import { MonitorIcon, RefreshCwIcon, SmartphoneIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
+	CardAction,
 	CardContent,
 	CardDescription,
 	CardHeader,
@@ -16,6 +17,10 @@ import {
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils";
+import {
+	deviceSettingsQuery,
+	useRefreshAccountSettings,
+} from "./account-settings-state";
 import { getAuthErrorMessage } from "./auth-error";
 
 type SessionItem = {
@@ -67,7 +72,23 @@ const ActiveSessions = ({
 	className,
 	...props
 }: ActiveSessionsProps) => {
-	const router = useRouter();
+	const refreshSettings = useRefreshAccountSettings();
+	const queryClient = useQueryClient();
+	const isRefreshing =
+		useIsFetching({ queryKey: deviceSettingsQuery.queryKey }) > 0;
+
+	// refetch only the device list, e.g. after signing in somewhere else
+	const handleRefresh = async () => {
+		await queryClient.refetchQueries({
+			queryKey: deviceSettingsQuery.queryKey,
+		});
+		if (
+			queryClient.getQueryState(deviceSettingsQuery.queryKey)?.status ===
+			"error"
+		) {
+			toast.error("Couldn't refresh devices. Try again.");
+		}
+	};
 	const [isPending, startTransition] = useTransition();
 	const [pendingToken, setPendingToken] = useState<string | null>(null);
 	const dateFormatter = new Intl.DateTimeFormat(undefined, {
@@ -93,7 +114,7 @@ const ActiveSessions = ({
 				return;
 			}
 			toast.success(`Signed out ${deviceLabel}`);
-			router.refresh();
+			refreshSettings(["devices"]);
 		});
 
 	return (
@@ -101,6 +122,22 @@ const ActiveSessions = ({
 			<CardHeader>
 				<CardTitle>Active sessions</CardTitle>
 				<CardDescription>Devices where you&apos;re signed in.</CardDescription>
+				<CardAction>
+					<Button
+						variant="ghost"
+						size="icon"
+						aria-label="Refresh devices"
+						title="Refresh devices"
+						disabled={isRefreshing}
+						onClick={handleRefresh}
+					>
+						<RefreshCwIcon
+							aria-hidden="true"
+							data-spinning={isRefreshing}
+							className="data-[spinning=true]:animate-spin"
+						/>
+					</Button>
+				</CardAction>
 			</CardHeader>
 			<CardContent className="flex flex-col gap-4">
 				<ul className="flex flex-col divide-y">

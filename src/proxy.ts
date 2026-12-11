@@ -20,5 +20,5 @@ export const proxy = (request: NextRequest) => {
 
 // protected routes; Next.js needs this list to be a static literal
 export const config = {
-	matcher: ["/dashboard/:path*", "/admin/:path*", "/account/:path*"],
+	matcher: ["/dashboard/:path*", "/admin/:path*"],
 };

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
 	refreshProviderAvatar,
@@ -19,6 +18,7 @@ import {
 import { Spinner } from "@/components/utils/spinner";
 import type { ProviderId } from "@/lib/auth/provider-ids";
 import { cn } from "@/lib/utils";
+import { useRefreshAccountSettings } from "./account-settings-state";
 import type { SocialProvider } from "./social-buttons";
 import { UserAvatar } from "./user-avatar";
 
@@ -40,7 +40,7 @@ const ProfilePicture = ({
 	className,
 	...props
 }: ProfilePictureProps) => {
-	const router = useRouter();
+	const refreshSettings = useRefreshAccountSettings();
 	const [isPending, startTransition] = useTransition();
 	const [pending, setPending] = useState<PendingAction | null>(null);
 
@@ -66,7 +66,7 @@ const ProfilePicture = ({
 					? `Using your ${provider.label} picture`
 					: `${provider.label} picture updated`,
 			);
-			router.refresh();
+			refreshSettings(["profile"], { refreshPage: true });
 		});
 
 	return (

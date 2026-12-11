@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { z } from "zod";
 import {
 	AlertDialog,
@@ -26,7 +27,7 @@ import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils";
 import { AuthError } from "./auth-error";
-import { signInHref } from "./auth-paths";
+import { settingsHref, signInHref } from "./auth-paths";
 import { PasswordInput } from "./password-input";
 import { SignOutButton } from "./sign-out-button";
 import { useAuthForm } from "./use-auth-form";
@@ -40,6 +41,7 @@ const DeleteAccount = ({
 	className,
 	...props
 }: DeleteAccountProps) => {
+	const pathname = usePathname();
 	const [isOpen, setIsOpen] = useState(false);
 	const [needsSignIn, setNeedsSignIn] = useState(false);
 	const form = useAuthForm({
@@ -160,7 +162,7 @@ const DeleteAccount = ({
 										<SignOutButton
 											type="button"
 											variant="link"
-											redirectTo={signInHref("/account")}
+											redirectTo={signInHref(settingsHref(pathname, "delete"))}
 											className="h-auto p-0 text-destructive underline"
 										>
 											Sign in again

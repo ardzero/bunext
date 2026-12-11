@@ -11,6 +11,7 @@ import {
 import { auth } from "@/lib/auth/auth";
 import { parseRoles } from "@/lib/auth/roles";
 import { requireRole } from "@/lib/auth/session";
+import { PageLink } from "../page-link";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -32,13 +33,14 @@ const AdminPage = async () => {
 
 	return (
 		<>
-			<div className="flex flex-col gap-1">
+			<PageLink href="/dashboard">Back to dashboard</PageLink>
+			<div className="flex w-full flex-col gap-1">
 				<h1 className="text-2xl font-semibold tracking-tight">Admin</h1>
 				<p className="text-sm text-muted-foreground">
 					Read-only list of users.
 				</p>
 			</div>
-			<Card>
+			<Card className="w-full">
 				<CardHeader>
 					<CardTitle>Users</CardTitle>
 					<CardDescription>
