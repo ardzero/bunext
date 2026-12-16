@@ -20,11 +20,14 @@
 		"build": "next build",
 		"start": "next start",
 		"preview": "next build && next start",
+		"check": "bun scripts/check.ts",
+		"check:changed": "bun scripts/check.ts --changed",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
-		"typecheck": "bun check",
+		"typecheck": "bun check --no-script",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
+		"knip": "knip-bun",
 		"generate:icons": "bun scripts/generate-icons.ts"
 	},
 	"dependencies": {
@@ -59,6 +62,7 @@
 		"@types/react-dom": "^19.3.0",
 		"@typescript/native": "npm:typescript@^7.0.2",
 		"babel-plugin-react-compiler": "^1.0.0",
+		"knip": "^6.56.2",
 		"oxfmt": "^0.83.0",
 		"oxlint": "^1.98.0",
 		"tailwindcss": "^4.3.5",
