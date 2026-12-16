@@ -4,11 +4,14 @@
 		"src/components/ui/**/*.{ts,tsx}",
 		"src/components/utils/**/*.{ts,tsx}",
 		"src/components/docs/**/*.{ts,tsx}",
+		"src/components/auth/**/*.{ts,tsx}",
 		"src/actions/**/*.{ts,tsx}",
 		"src/hooks/**/*.{ts,tsx}",
 		"src/lib/utils/**/*.{ts,tsx}",
+		"src/lib/auth/**/*.{ts,tsx}",
+		"src/lib/db/index.ts",
 		"src/types/**/*.{ts,tsx}"
 	],
 	"ignore": ["packages/**", ".github/scripts/**"],
-	"ignoreDependencies": ["@typescript/native"]
+	"ignoreDependencies": ["@typescript/native", "@next/env"]
 }
