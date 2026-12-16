@@ -22,9 +22,8 @@ export function TestCard({ className, index }: TTestCard) {
 		>
 			<h2 className="mb-4 text-2xl font-semibold">Card {index + 1}</h2>
 			<p className="text-muted-foreground">
-				Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
-				tempfwfor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
-				veniam.
+				Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempfwfor incididunt
+				ut labore et dolore magna aliqua. Ut enim ad minim veniam.
 			</p>
 		</div>
 	);

@@ -26,7 +26,7 @@ bunx bunextupgrade
 bunextupgrade
 ```
 
-**Requirements:** The directory must be a valid Bunext project (has `.git`, `public/`, and `src/lib/data/siteData.ts`). Otherwise you'll see: *"This isn't a valid Bunext project"*.
+**Requirements:** The directory must be a valid Bunext project (has `.git`, `public/`, and `src/lib/data/siteData.ts`). Otherwise you'll see: _"This isn't a valid Bunext project"_.
 
 **What it does:** Clones the latest Bunext template, then keeps your:
 
@@ -38,9 +38,9 @@ Everything else is replaced with the new template.
 
 ## Options
 
-| Option | Description |
-|--------|-------------|
-| `-h`, `--help` | Show usage |
+| Option            | Description  |
+| ----------------- | ------------ |
+| `-h`, `--help`    | Show usage   |
 | `-v`, `--version` | Show version |
 
 ## Develop

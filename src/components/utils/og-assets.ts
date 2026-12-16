@@ -35,11 +35,7 @@ const fetchAsset = async (url: URL, headers?: HeadersInit) => {
 	return response;
 };
 
-const loadFont = async (
-	code: string,
-	family: string,
-	text: string,
-): Promise<Font> => {
+const loadFont = async (code: string, family: string, text: string): Promise<Font> => {
 	const cssUrl = new URL("https://fonts.googleapis.com/css2");
 	cssUrl.searchParams.set("family", family);
 	cssUrl.searchParams.set("text", text);
@@ -50,8 +46,7 @@ const loadFont = async (
 	);
 	if (!match) throw new Error("No supported OG font subset was returned.");
 	const fontUrl = new URL(match[1]);
-	if (fontUrl.origin !== "https://fonts.gstatic.com")
-		throw new Error("Unexpected OG font origin.");
+	if (fontUrl.origin !== "https://fonts.gstatic.com") throw new Error("Unexpected OG font origin.");
 
 	const response = await fetchAsset(fontUrl);
 	const data = await response.arrayBuffer();
@@ -69,29 +64,21 @@ const loadFont = async (
 };
 
 const loadEmoji = async (text: string) => {
-	const sequence = text.includes("\u200d")
-		? text
-		: text.replaceAll("\ufe0f", "");
-	const icon = Array.from(sequence, (character) =>
-		character.codePointAt(0)?.toString(16),
-	).join("-");
+	const sequence = text.includes("\u200d") ? text : text.replaceAll("\ufe0f", "");
+	const icon = Array.from(sequence, (character) => character.codePointAt(0)?.toString(16)).join(
+		"-",
+	);
 	const response = await fetchAsset(
-		new URL(
-			`https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${icon}.svg`,
-		),
+		new URL(`https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${icon}.svg`),
 	);
 	return `data:image/svg+xml;base64,${Buffer.from(await response.text()).toString("base64")}`;
 };
 
-const getCachedAsset = async (
-	key: string,
-	load: () => Promise<CachedAsset>,
-) => {
+const getCachedAsset = async (key: string, load: () => Promise<CachedAsset>) => {
 	let pending = assets.get(key);
 	if (!pending) {
 		const oldestKey = assets.keys().next().value;
-		if (assets.size >= assetCacheLimit && oldestKey !== undefined)
-			assets.delete(oldestKey);
+		if (assets.size >= assetCacheLimit && oldestKey !== undefined) assets.delete(oldestKey);
 		pending = load().catch(() => undefined);
 		assets.set(key, pending);
 	}
@@ -102,14 +89,9 @@ const getCachedAsset = async (
 
 export const clearAdditionalAssets = () => assets.clear();
 
-export const loadAdditionalAsset = async (
-	code: string,
-	text: string,
-): Promise<OgAsset> => {
+export const loadAdditionalAsset = async (code: string, text: string): Promise<OgAsset> => {
 	if (code === "emoji") {
-		const emoji = await getCachedAsset(JSON.stringify([code, text]), () =>
-			loadEmoji(text),
-		);
+		const emoji = await getCachedAsset(JSON.stringify([code, text]), () => loadEmoji(text));
 		return typeof emoji === "string" ? emoji : [];
 	}
 

@@ -41,16 +41,10 @@ const mergeValue = (
 
 	const baseObject = isObject(base) ? base : {};
 	// keep our key order, then add keys only theirs has
-	const keys = [
-		...Object.keys(ours),
-		...Object.keys(theirs).filter((key) => !(key in ours)),
-	];
+	const keys = [...Object.keys(ours), ...Object.keys(theirs).filter((key) => !(key in ours))];
 	const merged: JsonObject = {};
 	for (const key of keys) {
-		const value = mergeValue(baseObject[key], ours[key], theirs[key], [
-			...path,
-			key,
-		]);
+		const value = mergeValue(baseObject[key], ours[key], theirs[key], [...path, key]);
 		if (value !== undefined) merged[key] = value;
 	}
 	return merged;
@@ -74,22 +68,15 @@ const readJson = async (path: string): Promise<JsonObject> =>
 const main = async () => {
 	const [basePath, oursPath, theirsPath, outputPath] = Bun.argv.slice(2);
 	if (!basePath || !oursPath || !theirsPath || !outputPath) {
-		console.error(
-			"usage: bun merge-package-json.ts <base> <ours> <theirs> <output>",
-		);
+		console.error("usage: bun merge-package-json.ts <base> <ours> <theirs> <output>");
 		process.exit(2);
 	}
 
-	const [base, ours, theirs] = await Promise.all(
-		[basePath, oursPath, theirsPath].map(readJson),
-	);
+	const [base, ours, theirs] = await Promise.all([basePath, oursPath, theirsPath].map(readJson));
 
 	try {
 		const merged = mergeValue(base, ours, theirs, []) as JsonObject;
-		await Bun.write(
-			outputPath,
-			`${JSON.stringify(sortDependencySections(merged), null, "\t")}\n`,
-		);
+		await Bun.write(outputPath, `${JSON.stringify(sortDependencySections(merged), null, "\t")}\n`);
 		console.log("package.json merged without conflicts");
 	} catch (error) {
 		if (!(error instanceof MergeConflict)) throw error;

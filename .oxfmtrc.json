@@ -1,0 +1,24 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"useTabs": true,
+	"tabWidth": 2,
+	"semi": true,
+	"sortPackageJson": false,
+	"sortTailwindcss": {
+		"stylesheet": "./src/styles/globals.css",
+		"functions": ["clsx", "cva", "cn"],
+		"attributes": ["class", "className"]
+	},
+	"ignorePatterns": [
+		".next/**",
+		"out/**",
+		"build/**",
+		"packages/*/dist/**",
+		"next-env.d.ts",
+		".temp/**",
+		".agents/**",
+		"skills-lock.json",
+		"bun.lock",
+		"packages/*/bun.lock"
+	]
+}

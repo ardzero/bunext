@@ -75,7 +75,7 @@ bun create bunext my-app -y --cursor
 | `-y`, `--yes`                | Skip all prompts and use defaults (install deps, init git) |
 | `--install` / `--no-install` | Install or skip installing dependencies                    |
 | `--git` / `--no-git`         | Initialize or skip git repository                          |
-| `--better-auth-drizzle`      | Create with Better Auth + Drizzle                 |
+| `--better-auth-drizzle`      | Create with Better Auth + Drizzle                          |
 | `--cursor`                   | Open project in Cursor after creation                      |
 | `--vscode`                   | Open project in VS Code after creation                     |
 | `--t3`                       | Open project in T3 Code after creation                     |
@@ -205,7 +205,7 @@ The generated project is the **Bunext** starter, which includes:
 - **URL state with nuqs** for query param state management
 - **SEO helpers** – metadata generator (including Apple touch icons)
 - **Custom Image utilities** with lazy loading and generated placeholders (with or without `next/image`)
-- **Prettier** with Tailwind plugin for class sorting
+- **Oxlint & Oxfmt** with built-in Tailwind CSS class sorting
 - Handy utilities like QR code gen, string shortener, unique code gen, image placeholders, email validation, hashing, and more
 
 For full template documentation and live preview, see: [`https://github.com/ardzero/bunext`](https://github.com/ardzero/bunext/)

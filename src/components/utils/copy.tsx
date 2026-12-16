@@ -3,11 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button, type ButtonProps } from "@/components/ui/button";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Check, Copy as CopyIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -48,10 +44,7 @@ export function CopyButton({
 				<Button
 					variant={variant}
 					size={size}
-					className={cn(
-						"flex items-center gap-2 px-4 disabled:opacity-100",
-						className,
-					)}
+					className={cn("flex items-center gap-2 px-4 disabled:opacity-100", className)}
 					onClick={handleCopy}
 					aria-label={copied ? "Copied" : "Copy to clipboard"}
 					disabled={copied}
@@ -81,9 +74,7 @@ export function CopyButton({
 					{children}
 				</Button>
 			</TooltipTrigger>
-			<TooltipContent className="z-50 px-2 py-1 text-xs">
-				Click to copy
-			</TooltipContent>
+			<TooltipContent className="z-50 px-2 py-1 text-xs">Click to copy</TooltipContent>
 		</Tooltip>
 	);
 }

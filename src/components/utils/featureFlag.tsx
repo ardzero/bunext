@@ -13,9 +13,7 @@ export function FeatureFlag({
 	const user = getUser();
 
 	if (Array.isArray(featureFlag)) {
-		return featureFlag.every((flag) => featureflags.canViewFeature(flag, user))
-			? children
-			: null;
+		return featureFlag.every((flag) => featureflags.canViewFeature(flag, user)) ? children : null;
 	}
 
 	return featureflags.canViewFeature(featureFlag, user) ? children : null;

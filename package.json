@@ -20,9 +20,11 @@
 		"build": "next build",
 		"start": "next start",
 		"preview": "next build && next start",
-		"lint": "eslint",
-		"typecheck": "tsc --noEmit",
-		"format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,scss,md}\"",
+		"lint": "oxlint",
+		"lint:fix": "oxlint --fix",
+		"typecheck": "bun check",
+		"format": "oxfmt",
+		"format:check": "oxfmt --check",
 		"generate:icons": "bun scripts/generate-icons.ts"
 	},
 	"dependencies": {
@@ -57,11 +59,8 @@
 		"@types/react-dom": "^19.3.0",
 		"@typescript/native": "npm:typescript@^7.0.2",
 		"babel-plugin-react-compiler": "^1.0.0",
-		"eslint": "10.17.0",
-		"eslint-config-next": "16.5.1",
-		"eslint-config-prettier": "^10.2.0",
-		"prettier": "^3.10.2",
-		"prettier-plugin-tailwindcss": "^0.8.1",
+		"oxfmt": "^0.83.0",
+		"oxlint": "^1.98.0",
 		"tailwindcss": "^4.3.5",
 		"tailwindcss-motion": "^1.1.1",
 		"typescript": "npm:@typescript/typescript6@^6.0.2"

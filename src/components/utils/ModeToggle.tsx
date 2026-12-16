@@ -1,11 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { LaptopIcon, Moon, Sun } from "lucide-react";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -34,10 +30,12 @@ export function ModeToggle({
 }) {
 	const { theme, setTheme } = useTheme();
 	// Keep SSR + first client paint identical; apply stored theme only after hydrate.
-	const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
-	const displayTheme = (
-		mounted ? (theme ?? DEFAULT_THEME) : DEFAULT_THEME
-	) as ThemeKey;
+	const mounted = useSyncExternalStore(
+		emptySubscribe,
+		() => true,
+		() => false,
+	);
+	const displayTheme = (mounted ? (theme ?? DEFAULT_THEME) : DEFAULT_THEME) as ThemeKey;
 	const left = THEME_INDICATOR_POSITION[displayTheme];
 
 	return (
@@ -58,11 +56,7 @@ export function ModeToggle({
 			<div className="relative flex min-w-0 flex-1">
 				<Tooltip>
 					<TooltipTrigger asChild>
-						<Label
-							htmlFor="light"
-							className={buttonClassName}
-							onClick={() => setTheme("light")}
-						>
+						<Label htmlFor="light" className={buttonClassName} onClick={() => setTheme("light")}>
 							<RadioGroupItem
 								value="light"
 								id="light"
@@ -80,17 +74,8 @@ export function ModeToggle({
 			<div className="relative flex min-w-0 flex-1">
 				<Tooltip>
 					<TooltipTrigger asChild>
-						<Label
-							htmlFor="dark"
-							className={buttonClassName}
-							onClick={() => setTheme("dark")}
-						>
-							<RadioGroupItem
-								value="dark"
-								id="dark"
-								className="sr-only!"
-								aria-label="dark theme"
-							/>
+						<Label htmlFor="dark" className={buttonClassName} onClick={() => setTheme("dark")}>
+							<RadioGroupItem value="dark" id="dark" className="sr-only!" aria-label="dark theme" />
 							<Moon className={cn("size-4", iconClassName)} />
 						</Label>
 					</TooltipTrigger>
@@ -102,11 +87,7 @@ export function ModeToggle({
 			<div className="relative flex min-w-0 flex-1">
 				<Tooltip>
 					<TooltipTrigger asChild>
-						<Label
-							htmlFor="system"
-							className={buttonClassName}
-							onClick={() => setTheme("system")}
-						>
+						<Label htmlFor="system" className={buttonClassName} onClick={() => setTheme("system")}>
 							<RadioGroupItem
 								value="system"
 								id="system"

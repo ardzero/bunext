@@ -93,9 +93,7 @@ export function Img({
 						<line x1="12" y1="8" x2="12" y2="12"></line>
 						<line x1="12" y1="16" x2="12.01" y2="16"></line>
 					</svg>
-					{showAltText && (
-						<span className="mt-2 px-2 text-center text-sm">{alt}</span>
-					)}
+					{showAltText && <span className="mt-2 px-2 text-center text-sm">{alt}</span>}
 				</div>
 			)}
 		</div>

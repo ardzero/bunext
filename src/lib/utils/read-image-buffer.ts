@@ -9,10 +9,7 @@ export const readImageBuffer = async (src: string) => {
 	}
 
 	const publicPath = path.resolve("public");
-	const sourcePath = path.resolve(
-		publicPath,
-		src.replace(/^\/(?:public\/)?|^public\//, ""),
-	);
+	const sourcePath = path.resolve(publicPath, src.replace(/^\/(?:public\/)?|^public\//, ""));
 	const relativePath = path.relative(publicPath, sourcePath);
 	if (
 		relativePath === ".." ||

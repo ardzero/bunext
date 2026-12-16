@@ -58,11 +58,7 @@ export function CbSamples() {
 	return (
 		<ExampleWrapper className="flex flex-col gap-12 md:grid-cols-1">
 			<Example title="Default" className="w-full max-w-2xl">
-				<CodeBlock
-					code={DEFAULT_REACT_CODE}
-					language="tsx"
-					filename="Table.jsx"
-				/>
+				<CodeBlock code={DEFAULT_REACT_CODE} language="tsx" filename="Table.jsx" />
 			</Example>
 
 			<Example title="No filename" className="w-full max-w-2xl">
@@ -126,21 +122,16 @@ export function CbSamples() {
 }
 
 function LanguageSwitcherSample() {
-	const [lang, setLang] =
-		useState<(typeof LANGUAGES)[number]["value"]>("javascript");
+	const [lang, setLang] = useState<(typeof LANGUAGES)[number]["value"]>("javascript");
 	const code = LANGUAGE_SAMPLE[lang];
 
 	return (
 		<div className="flex w-full flex-col gap-3">
 			<div className="flex items-center gap-2">
-				<span className="text-xs font-medium text-muted-foreground">
-					Language:
-				</span>
+				<span className="text-xs font-medium text-muted-foreground">Language:</span>
 				<Select
 					value={lang}
-					onValueChange={(v) =>
-						setLang(v as (typeof LANGUAGES)[number]["value"])
-					}
+					onValueChange={(v) => setLang(v as (typeof LANGUAGES)[number]["value"])}
 				>
 					<SelectTrigger className="w-[140px]" aria-label="Select language">
 						<SelectValue />

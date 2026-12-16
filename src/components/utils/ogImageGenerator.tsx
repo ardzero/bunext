@@ -5,12 +5,7 @@ import { clearAdditionalAssets, loadAdditionalAsset } from "./og-assets";
 
 const getRenderer = async () => {
 	const [font, wasm] = await Promise.all([
-		readFile(
-			new URL(
-				"next/dist/compiled/@vercel/og/Geist-Regular.ttf",
-				import.meta.url,
-			),
-		),
+		readFile(new URL("next/dist/compiled/@vercel/og/Geist-Regular.ttf", import.meta.url)),
 		readFile(new URL("@resvg/resvg-wasm/index_bg.wasm", import.meta.url)),
 	]);
 	await initWasm(wasm);
@@ -28,10 +23,7 @@ export const size = {
 /**
  * Generates an OG PNG with Geist, Noto subset fallback, and Twemoji.
  */
-export async function GenerateImage(params: {
-	title: string;
-	description?: string;
-}) {
+export async function GenerateImage(params: { title: string; description?: string }) {
 	renderer ??= getRenderer().catch((error: unknown) => {
 		renderer = undefined;
 		throw error;
@@ -63,9 +55,7 @@ export async function GenerateImage(params: {
 				}}
 			>
 				<span style={{ fontWeight: 600 }}>{params.title}</span>
-				<span style={{ fontSize: 40, fontWeight: 300 }}>
-					{params.description}
-				</span>
+				<span style={{ fontSize: 40, fontWeight: 300 }}>{params.description}</span>
 			</div>
 		</div>
 	);
@@ -73,13 +63,11 @@ export async function GenerateImage(params: {
 		...size,
 		fonts: [{ name: "Geist", data: font, weight: 400 as const }],
 	};
-	const svg = await satori(element, { ...options, loadAdditionalAsset }).catch(
-		() => {
-			// If an asset gets past the fetch checks but fails parsing, retry with Geist.
-			clearAdditionalAssets();
-			return satori(element, options);
-		},
-	);
+	const svg = await satori(element, { ...options, loadAdditionalAsset }).catch(() => {
+		// If an asset gets past the fetch checks but fails parsing, retry with Geist.
+		clearAdditionalAssets();
+		return satori(element, options);
+	});
 	const resvg = new Resvg(svg, { fitTo: { mode: "width", value: size.width } });
 	try {
 		const png = resvg.render();
