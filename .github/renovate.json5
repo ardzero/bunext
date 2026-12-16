@@ -19,17 +19,17 @@
 		// ── Grouping ────────────────────────────────────────────────
 		{
 			description: "Next.js and the packages released with it",
-			matchPackageNames: ["next", "eslint-config-next", "@next/**"],
+			matchPackageNames: ["next", "@next/**"],
 			groupName: "Next.js",
 		},
 		{
+			description: "Oxc linter and formatter",
+			matchPackageNames: ["oxlint", "oxfmt"],
+			groupName: "Oxc",
+		},
+		{
 			description: "React and its types",
-			matchPackageNames: [
-				"react",
-				"react-dom",
-				"@types/react",
-				"@types/react-dom",
-			],
+			matchPackageNames: ["react", "react-dom", "@types/react", "@types/react-dom"],
 			groupName: "React",
 		},
 		{
@@ -75,7 +75,7 @@
 		},
 		{
 			description: "Next.js majors need codemods: notify the maintainer",
-			matchPackageNames: ["next", "eslint-config-next", "@next/**"],
+			matchPackageNames: ["next", "@next/**"],
 			matchUpdateTypes: ["major"],
 			automerge: false,
 			addLabels: ["nextjs-major"],

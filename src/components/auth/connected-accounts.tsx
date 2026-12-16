@@ -23,18 +23,11 @@ type ConnectedAccountsProps = React.ComponentProps<typeof SettingsGroup> & {
 	error?: string | null;
 };
 
-const ConnectedAccounts = ({
-	providers,
-	accounts,
-	error,
-	...props
-}: ConnectedAccountsProps) => {
+const ConnectedAccounts = ({ providers, accounts, error, ...props }: ConnectedAccountsProps) => {
 	const refreshSettings = useRefreshAccountSettings();
 	const pathname = usePathname();
 	const [isPending, startTransition] = useTransition();
-	const [pendingProvider, setPendingProvider] = useState<ProviderId | null>(
-		null,
-	);
+	const [pendingProvider, setPendingProvider] = useState<ProviderId | null>(null);
 	// linking and unlinking both need a fresh session (an old one could be stolen)
 	const [needsSignIn, setNeedsSignIn] = useState(false);
 
@@ -92,9 +85,7 @@ const ConnectedAccounts = ({
 			<ul className="flex flex-col gap-4">
 				{providers.map((provider) => {
 					const Icon = PROVIDER_ICONS[provider.id];
-					const account = accounts.find(
-						(item) => item.providerId === provider.id,
-					);
+					const account = accounts.find((item) => item.providerId === provider.id);
 					const isRowPending = isPending && pendingProvider === provider.id;
 					const isDisabled = isPending || Boolean(pendingProvider);
 

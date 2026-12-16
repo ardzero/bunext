@@ -4,17 +4,11 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { Button } from "@/components/ui/button";
 import type { SignInMethod } from "./auth-paths";
 
-const SIGN_IN_METHODS = [
-	"password",
-	"magic-link",
-] as const satisfies SignInMethod[];
+const SIGN_IN_METHODS = ["password", "magic-link"] as const satisfies SignInMethod[];
 
 // the chosen method lives in `?method=` so refresh and back keep it
 const useSignInMethod = () =>
-	useQueryState(
-		"method",
-		parseAsStringLiteral(SIGN_IN_METHODS).withDefault("password"),
-	);
+	useQueryState("method", parseAsStringLiteral(SIGN_IN_METHODS).withDefault("password"));
 
 type SignInMethodPanelProps = {
 	method: SignInMethod;
@@ -28,16 +22,10 @@ const SignInMethodPanel = ({ method, children }: SignInMethodPanelProps) => {
 	return children;
 };
 
-type SignInMethodToggleProps = Omit<
-	React.ComponentProps<typeof Button>,
-	"onClick"
->;
+type SignInMethodToggleProps = Omit<React.ComponentProps<typeof Button>, "onClick">;
 
 // "Email me a sign-in link" / "Use password instead"
-const SignInMethodToggle = ({
-	variant = "ghost",
-	...props
-}: SignInMethodToggleProps) => {
+const SignInMethodToggle = ({ variant = "ghost", ...props }: SignInMethodToggleProps) => {
 	const [selectedMethod, setSelectedMethod] = useSignInMethod();
 	const isPassword = selectedMethod === "password";
 

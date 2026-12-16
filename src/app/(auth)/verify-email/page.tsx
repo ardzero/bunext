@@ -1,15 +1,6 @@
 import type { Metadata } from "next";
-import {
-	VerifyEmailStatus,
-	type VerifyEmailState,
-} from "@/components/auth/verify-email-status";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+import { VerifyEmailStatus, type VerifyEmailState } from "@/components/auth/verify-email-status";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { safeRedirect } from "@/lib/auth/safe-redirect";
 import { getParam, type SearchParams } from "@/lib/auth/search-params";
 import { getSession } from "@/lib/auth/session";
@@ -17,11 +8,7 @@ import { getSession } from "@/lib/auth/session";
 export const metadata: Metadata = { title: "Verify email" };
 
 // The verification link signs the user in and lands here; errors arrive as `?error=`.
-const VerifyEmailPage = async ({
-	searchParams,
-}: {
-	searchParams: SearchParams;
-}) => {
+const VerifyEmailPage = async ({ searchParams }: { searchParams: SearchParams }) => {
 	const params = await searchParams;
 	const redirectTo = safeRedirect(getParam(params, "returnTo"));
 	const error = getParam(params, "error");

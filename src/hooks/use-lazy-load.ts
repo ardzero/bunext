@@ -1,33 +1,33 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from "react";
 
 export function useLazyLoad() {
-    const [isIntersecting, setIntersecting] = useState(false)
-    const ref = useRef<HTMLDivElement>(null)
+	const [isIntersecting, setIntersecting] = useState(false);
+	const ref = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        const element = ref.current
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIntersecting(true)
-                    observer.unobserve(entry.target)
-                }
-            },
-            {
-                rootMargin: '200px',
-            }
-        )
+	useEffect(() => {
+		const element = ref.current;
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (entry.isIntersecting) {
+					setIntersecting(true);
+					observer.unobserve(entry.target);
+				}
+			},
+			{
+				rootMargin: "200px",
+			},
+		);
 
-        if (element) {
-            observer.observe(element)
-        }
+		if (element) {
+			observer.observe(element);
+		}
 
-        return () => {
-            if (element) {
-                observer.unobserve(element)
-            }
-        }
-    }, [])
+		return () => {
+			if (element) {
+				observer.unobserve(element);
+			}
+		};
+	}, []);
 
-    return [ref, isIntersecting] as const
+	return [ref, isIntersecting] as const;
 }

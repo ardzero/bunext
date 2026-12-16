@@ -28,9 +28,7 @@ const tokenPayloadSchema = z.object({
 const readTokenPayload = (token: string) => {
 	try {
 		const [, payload = ""] = token.split(".");
-		const json: unknown = JSON.parse(
-			Buffer.from(payload, "base64url").toString(),
-		);
+		const json: unknown = JSON.parse(Buffer.from(payload, "base64url").toString());
 		return tokenPayloadSchema.parse(json);
 	} catch {
 		return null;
@@ -44,10 +42,7 @@ const readTokenPayload = (token: string) => {
  * same way, so settings can't reveal that the address is taken.
  */
 // `returned` is the endpoint's result, from the hook's `ctx.context.returned`
-export const recordPendingEmailChange = async (
-	ctx: GenericEndpointContext,
-	returned: unknown,
-) => {
+export const recordPendingEmailChange = async (ctx: GenericEndpointContext, returned: unknown) => {
 	if (ctx.path !== CHANGE_EMAIL_PATH || isAPIError(returned)) return;
 	const newEmail: unknown = ctx.body?.newEmail;
 	if (typeof newEmail !== "string") return;
@@ -75,18 +70,14 @@ export const recordPendingEmailChange = async (
  * pending change, so cancelling (or asking for another address) turns it off.
  * Refused links land on the verify-email page with Better Auth's error code.
  */
-export const requirePendingEmailChange = async (
-	ctx: GenericEndpointContext,
-) => {
+export const requirePendingEmailChange = async (ctx: GenericEndpointContext) => {
 	if (ctx.path !== VERIFY_EMAIL_PATH) return;
 	const token: unknown = ctx.query?.token;
 	if (typeof token !== "string") return;
 	const payload = readTokenPayload(token);
 	if (payload?.requestType !== CHANGE_EMAIL_REQUEST) return;
 
-	const pending = payload.userId
-		? await findPendingEmailChange(payload.userId)
-		: null;
+	const pending = payload.userId ? await findPendingEmailChange(payload.userId) : null;
 	if (pending && pending.email === payload.updateTo) return;
 	throw ctx.redirect(`${VERIFY_EMAIL_PATH}?error=INVALID_TOKEN`);
 };
@@ -127,7 +118,5 @@ export const findPendingEmailChange = async (userId: string) => {
 };
 
 export const cancelPendingEmailChange = async (userId: string) => {
-	await db
-		.delete(pendingEmailChange)
-		.where(eq(pendingEmailChange.userId, userId));
+	await db.delete(pendingEmailChange).where(eq(pendingEmailChange.userId, userId));
 };

@@ -8,8 +8,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
 	INVALID_EMAIL_OR_PASSWORD: "Incorrect email or password.",
 	INVALID_PASSWORD: "Incorrect password.",
 	USER_ALREADY_EXISTS: "An account with this email already exists.",
-	USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
-		"An account with this email already exists.",
+	USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account with this email already exists.",
 	EMAIL_NOT_VERIFIED: "Verify your email address before signing in.",
 	PASSWORD_TOO_SHORT: "Password is too short.",
 	PASSWORD_TOO_LONG: "Password is too long.",
@@ -59,12 +58,9 @@ type AuthErrorLike = {
 };
 
 // Maps an error code (or a Better Auth client error) to a readable message.
-const getAuthErrorMessage = (
-	error: string | AuthErrorLike | null | undefined,
-) => {
+const getAuthErrorMessage = (error: string | AuthErrorLike | null | undefined) => {
 	if (!error) return FALLBACK_MESSAGE;
-	if (typeof error === "string")
-		return AUTH_ERROR_MESSAGES[error] ?? FALLBACK_MESSAGE;
+	if (typeof error === "string") return AUTH_ERROR_MESSAGES[error] ?? FALLBACK_MESSAGE;
 	if (error.status === 429) return AUTH_ERROR_MESSAGES.TOO_MANY_REQUESTS;
 	if (error.code && AUTH_ERROR_MESSAGES[error.code]) {
 		return AUTH_ERROR_MESSAGES[error.code];
@@ -91,9 +87,7 @@ const AuthError = ({ code, className, children, ...props }: AuthErrorProps) => {
 			{...props}
 		>
 			<CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-			<div className="min-w-0 flex-1">
-				{children ?? getAuthErrorMessage(code)}
-			</div>
+			<div className="min-w-0 flex-1">{children ?? getAuthErrorMessage(code)}</div>
 		</div>
 	);
 };

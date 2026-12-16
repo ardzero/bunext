@@ -42,8 +42,7 @@ export const SIGN_IN_ADDRESS_RATE_LIMIT: RateLimitRule = {
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-export const emailRateLimitKey = (email: string) =>
-	`email:${normalizeEmail(email)}`;
+export const emailRateLimitKey = (email: string) => `email:${normalizeEmail(email)}`;
 
 export const signInRateLimitKeys = (email: string, ip: string) => ({
 	client: `sign-in-client:${ip}:${normalizeEmail(email)}`,
@@ -60,9 +59,7 @@ const PRUNE_CHANCE = 0.01;
 // Deletes counters nobody has used for a day, so stored addresses and IPs
 // don't pile up forever.
 const pruneStaleRateLimits = (now: number) =>
-	db
-		.delete(emailRateLimit)
-		.where(sql`${emailRateLimit.windowStart} < ${now - PRUNE_AFTER_MS}`);
+	db.delete(emailRateLimit).where(sql`${emailRateLimit.windowStart} < ${now - PRUNE_AFTER_MS}`);
 
 // Counts one request for `key` and returns whether it is within the limit.
 // One atomic upsert, so concurrent requests cannot both slip under the cap.

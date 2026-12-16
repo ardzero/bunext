@@ -59,10 +59,7 @@ const setEnvValue = (content: string, key: string, value: string) => {
 };
 
 const saveEnvValue = (key: string, value: string) =>
-	writeFileSync(
-		ENV_FILE,
-		setEnvValue(readFileSync(ENV_FILE, "utf8"), key, value),
-	);
+	writeFileSync(ENV_FILE, setEnvValue(readFileSync(ENV_FILE, "utf8"), key, value));
 
 const ensureEnvFile = () => {
 	step("Environment file");
@@ -76,20 +73,15 @@ const ensureEnvFile = () => {
 const ensureSecret = () => {
 	step("Auth secret");
 	const content = readFileSync(ENV_FILE, "utf8");
-	if (parseEnv(content).BETTER_AUTH_SECRET)
-		return done("BETTER_AUTH_SECRET is set");
+	if (parseEnv(content).BETTER_AUTH_SECRET) return done("BETTER_AUTH_SECRET is set");
 
-	writeFileSync(
-		ENV_FILE,
-		setEnvValue(content, "BETTER_AUTH_SECRET", generateSecret()),
-	);
+	writeFileSync(ENV_FILE, setEnvValue(content, "BETTER_AUTH_SECRET", generateSecret()));
 	done("generated BETTER_AUTH_SECRET");
 };
 
 const ensureDatabaseUrl = () => {
 	step("Database URL");
-	if (parseEnv(readFileSync(ENV_FILE, "utf8")).DATABASE_URL)
-		return done("DATABASE_URL is set");
+	if (parseEnv(readFileSync(ENV_FILE, "utf8")).DATABASE_URL) return done("DATABASE_URL is set");
 
 	const databaseUrl = ask(
 		"Postgres connection string (create a free database on https://neon.tech):",
@@ -108,8 +100,7 @@ const ensureDatabaseUrl = () => {
 
 const ensureAdminEmail = () => {
 	step("First admin");
-	if (parseEnv(readFileSync(ENV_FILE, "utf8")).ADMIN_EMAIL)
-		return done("ADMIN_EMAIL is set");
+	if (parseEnv(readFileSync(ENV_FILE, "utf8")).ADMIN_EMAIL) return done("ADMIN_EMAIL is set");
 
 	const adminEmail = ask("Your email, to make it the admin (Enter to skip):");
 	if (!adminEmail) return note("skipped; set ADMIN_EMAIL later");
@@ -121,10 +112,7 @@ const ensureAdminEmail = () => {
 };
 
 // promotes ADMIN_EMAIL when that user has already signed up
-const setupAdmin = async (
-	sql: postgres.Sql,
-	env: Record<string, string>,
-): Promise<boolean> => {
+const setupAdmin = async (sql: postgres.Sql, env: Record<string, string>): Promise<boolean> => {
 	if (!env.ADMIN_EMAIL) return false;
 
 	const { promoted, message } = await promoteAdmin(drizzle(sql), {
@@ -164,9 +152,7 @@ const printNextSteps = (env: Record<string, string>, adminReady: boolean) => {
 	step("OAuth redirect URIs (register these with each provider)");
 	for (const provider of OAUTH_PROVIDERS) {
 		for (const origin of origins) {
-			console.info(
-				`  ${provider.padEnd(8)} ${origin}/api/auth/callback/${provider}`,
-			);
+			console.info(`  ${provider.padEnd(8)} ${origin}/api/auth/callback/${provider}`);
 		}
 	}
 

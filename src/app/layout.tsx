@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-	siteMetaData,
-	viewportData,
-	getSiteJsonLd,
-} from "@/lib/utils/metadata";
+import { siteMetaData, viewportData, getSiteJsonLd } from "@/lib/utils/metadata";
 // metadata
 export const metadata: Metadata = siteMetaData;
 export const viewport: Viewport = viewportData;
@@ -31,17 +27,12 @@ export default function RootLayout({
 			<head>
 				<JsonLd data={getSiteJsonLd()} />
 			</head>
-			<body
-				className={cn("flex min-h-screen w-full flex-col font-sans", fonts)}
-			>
+			<body className={cn("flex min-h-screen w-full flex-col font-sans", fonts)}>
 				<RootProvider>
 					<main className="flex-1">{children}</main>
 					{/* checks if theme and theme button feature flags are enabled */}
 					<FeatureFlag featureFlag={["NEXT_THEME", "THEME_BUTTON"]}>
-						<ModeToggle
-							className="fixed bottom-3 left-3 z-50"
-							iconClassName="size-[11px]"
-						/>
+						<ModeToggle className="fixed bottom-3 left-3 z-50" iconClassName="size-[11px]" />
 					</FeatureFlag>
 					<ScrollToTopButton className="fixed right-4 bottom-4 z-50" />
 				</RootProvider>

@@ -4,15 +4,8 @@ import { cn } from "@/lib/utils";
 // Building blocks for the settings dialog: flat groups and label/value rows
 // instead of cards. The dialog shell puts a divider between a tab's groups.
 
-const SettingsGroup = ({
-	className,
-	...props
-}: React.ComponentProps<"section">) => (
-	<section
-		data-slot="settings-group"
-		className={cn("flex flex-col gap-5", className)}
-		{...props}
-	/>
+const SettingsGroup = ({ className, ...props }: React.ComponentProps<"section">) => (
+	<section data-slot="settings-group" className={cn("flex flex-col gap-5", className)} {...props} />
 );
 
 type SettingsGroupHeaderProps = Omit<React.ComponentProps<"div">, "title"> & {
@@ -31,17 +24,12 @@ const SettingsGroupHeader = ({
 }: SettingsGroupHeaderProps) => (
 	<div
 		data-slot="settings-group-header"
-		className={cn(
-			"flex flex-wrap items-start justify-between gap-3",
-			className,
-		)}
+		className={cn("flex flex-wrap items-start justify-between gap-3", className)}
 		{...props}
 	>
 		<div className="flex min-w-0 flex-col gap-1">
 			<h3 className="text-lg font-semibold tracking-tight">{title}</h3>
-			{description && (
-				<p className="text-sm text-muted-foreground">{description}</p>
-			)}
+			{description && <p className="text-sm text-muted-foreground">{description}</p>}
 		</div>
 		{action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
 	</div>
@@ -53,41 +41,25 @@ type SettingsRowProps = Omit<React.ComponentProps<"div">, "title"> & {
 };
 
 // label (and description) on the left; `children` (a value, a button) on the right
-const SettingsRow = ({
-	label,
-	description,
-	children,
-	className,
-	...props
-}: SettingsRowProps) => (
+const SettingsRow = ({ label, description, children, className, ...props }: SettingsRowProps) => (
 	<div
 		data-slot="settings-row"
-		className={cn(
-			"flex flex-wrap items-center justify-between gap-x-6 gap-y-2",
-			className,
-		)}
+		className={cn("flex flex-wrap items-center justify-between gap-x-6 gap-y-2", className)}
 		{...props}
 	>
 		<div className="flex min-w-0 flex-col gap-1">
 			<span className="font-semibold">{label}</span>
-			{description && (
-				<span className="text-sm text-muted-foreground">{description}</span>
-			)}
+			{description && <span className="text-sm text-muted-foreground">{description}</span>}
 		</div>
 		{children && (
 			// grows so an inline edit form can fill the row; content stays right-aligned
-			<div className="flex min-w-0 grow items-center justify-end gap-3">
-				{children}
-			</div>
+			<div className="flex min-w-0 grow items-center justify-end gap-3">{children}</div>
 		)}
 	</div>
 );
 
 // small muted label above a list, e.g. "Current device"
-const SettingsListLabel = ({
-	className,
-	...props
-}: React.ComponentProps<"p">) => (
+const SettingsListLabel = ({ className, ...props }: React.ComponentProps<"p">) => (
 	<p
 		data-slot="settings-list-label"
 		className={cn("text-sm text-muted-foreground", className)}
@@ -113,10 +85,4 @@ const useInlineEdit = () => {
 	return { isEditing, startEditing, stopEditing, editButtonRef };
 };
 
-export {
-	SettingsGroup,
-	SettingsGroupHeader,
-	SettingsListLabel,
-	SettingsRow,
-	useInlineEdit,
-};
+export { SettingsGroup, SettingsGroupHeader, SettingsListLabel, SettingsRow, useInlineEdit };

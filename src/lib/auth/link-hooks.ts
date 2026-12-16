@@ -25,16 +25,11 @@ export const captureProviderAvatarAfterLink = async (
 	if (!account || !ctx || account.providerId === "credential") return;
 
 	try {
-		const provider = ctx.context.socialProviders.find(
-			(item) => item.id === account.providerId,
-		);
+		const provider = ctx.context.socialProviders.find((item) => item.id === account.providerId);
 		if (!provider || !account.accessToken) return;
 
 		// hooks see the stored row, where the access token is encrypted
-		const accessToken = await decryptOAuthToken(
-			account.accessToken,
-			ctx.context,
-		);
+		const accessToken = await decryptOAuthToken(account.accessToken, ctx.context);
 		const imageUrl = await fetchProviderImage(provider, {
 			accessToken,
 			idToken: account.idToken ?? undefined,
@@ -47,9 +42,7 @@ export const captureProviderAvatarAfterLink = async (
 			imageUrl,
 		});
 
-		const existingUser = await ctx.context.internalAdapter.findUserById(
-			account.userId,
-		);
+		const existingUser = await ctx.context.internalAdapter.findUserById(account.userId);
 		if (existingUser && !existingUser.image) {
 			await ctx.context.internalAdapter.updateUser(account.userId, {
 				image: imageUrl,

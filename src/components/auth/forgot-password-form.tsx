@@ -3,12 +3,7 @@
 import { useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
@@ -29,10 +24,7 @@ const forgotPasswordSchema = z.object({ email: emailSchema });
 
 type ForgotPasswordFormProps = Omit<React.ComponentProps<"form">, "onSubmit">;
 
-const ForgotPasswordForm = ({
-	className,
-	...props
-}: ForgotPasswordFormProps) => {
+const ForgotPasswordForm = ({ className, ...props }: ForgotPasswordFormProps) => {
 	const [sentTo, setSentTo] = useState<string | null>(null);
 
 	const requestReset = (email: string) =>
@@ -59,8 +51,8 @@ const ForgotPasswordForm = ({
 			<CheckEmail data-slot="forgot-password-form" className={className}>
 				<CheckEmailTitle>Check your email</CheckEmailTitle>
 				<CheckEmailDescription>
-					If an account exists for <strong>{sentTo}</strong>, we sent a link to
-					reset the password. It expires in 1 hour.
+					If an account exists for <strong>{sentTo}</strong>, we sent a link to reset the password.
+					It expires in 1 hour.
 				</CheckEmailDescription>
 				<CheckEmailActions>
 					<ResendButton onResend={handleResend} />

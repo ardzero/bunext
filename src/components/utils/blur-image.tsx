@@ -1,10 +1,5 @@
 import { getPlaceholderImage } from "@/actions/blur-placeholder";
-import {
-	getStaticImageData,
-	Image,
-	toSrcString,
-	type BunextImageProps,
-} from "./image";
+import { getStaticImageData, Image, toSrcString, type BunextImageProps } from "./image";
 
 /**
  * Generates blur data on the server with Sharp when the source has none.
@@ -12,19 +7,9 @@ import {
  * export const maxDuration = 15) to keep its ~18 MB Sharp bundle out of
  * other pages Vercel would otherwise group into the same function.
  */
-export const BlurImage = async (
-	props: Omit<BunextImageProps, "placeholder" | "blurDataURL">,
-) => {
+export const BlurImage = async (props: Omit<BunextImageProps, "placeholder" | "blurDataURL">) => {
 	const { src } = props;
 	const staticImage = getStaticImageData(src);
-	const blurDataURL =
-		staticImage?.blurDataURL ?? (await getPlaceholderImage(toSrcString(src)));
-	return (
-		<Image
-			{...props}
-			alt={props.alt ?? ""}
-			placeholder="blur"
-			blurDataURL={blurDataURL}
-		/>
-	);
+	const blurDataURL = staticImage?.blurDataURL ?? (await getPlaceholderImage(toSrcString(src)));
+	return <Image {...props} alt={props.alt ?? ""} placeholder="blur" blurDataURL={blurDataURL} />;
 };

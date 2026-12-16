@@ -33,12 +33,7 @@ export const RESET_PASSWORD_PATH = "/reset-password";
 export const FORGOT_PASSWORD_PATH = "/forgot-password";
 
 // Sections of the account settings dialog, in sidebar order. `?settings=` opens one.
-export const ACCOUNT_SECTIONS = [
-	"profile",
-	"sign-in",
-	"devices",
-	"delete",
-] as const;
+export const ACCOUNT_SECTIONS = ["profile", "sign-in", "devices", "delete"] as const;
 export type AccountSection = (typeof ACCOUNT_SECTIONS)[number];
 
 // `pathname` with the settings dialog open on `section`, for auth redirects that return to it

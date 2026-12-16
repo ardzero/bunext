@@ -47,9 +47,7 @@ const createFixture = async (hasPassword = true, stale = false) => {
 		});
 	}
 	// Use the real signed session cookie instead of bypassing authentication.
-	const signature = createHmac("sha256", context.secret)
-		.update(session.token)
-		.digest("base64");
+	const signature = createHmac("sha256", context.secret).update(session.token).digest("base64");
 	const cookie = `better-auth.session_token=${encodeURIComponent(`${session.token}.${signature}`)}`;
 	const remove = (body: Record<string, unknown>, authenticated = true) =>
 		auth.handler(
@@ -93,8 +91,7 @@ describe("account deletion", () => {
 	});
 
 	test("deletes the user, accounts and all sessions and expires the cookie", async () => {
-		const { remove, context, user, session, otherSession } =
-			await createFixture();
+		const { remove, context, user, session, otherSession } = await createFixture();
 		const response = await remove({ password });
 		expect(response.status).toBe(200);
 		expect(await response.json()).toMatchObject({
@@ -105,9 +102,7 @@ describe("account deletion", () => {
 		expect(await context.internalAdapter.findUserById(user.id)).toBeNull();
 		expect(await context.internalAdapter.findAccounts(user.id)).toEqual([]);
 		expect(await context.internalAdapter.findSession(session.token)).toBeNull();
-		expect(
-			await context.internalAdapter.findSession(otherSession.token),
-		).toBeNull();
+		expect(await context.internalAdapter.findSession(otherSession.token)).toBeNull();
 	});
 
 	test("permits passwordless deletion with a fresh session", async () => {

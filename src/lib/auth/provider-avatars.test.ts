@@ -49,9 +49,7 @@ const newAccount = (userId: string, providerId = "discord") => ({
 describe.skipIf(!hasDatabase)("provider avatars", () => {
 	afterAll(async () => {
 		const { db, schema } = await loadDeps();
-		await db
-			.delete(schema.user)
-			.where(inArray(schema.user.email, createdEmails));
+		await db.delete(schema.user).where(inArray(schema.user.email, createdEmails));
 	});
 
 	test("saving twice keeps one row per provider with the latest picture", async () => {
@@ -75,8 +73,7 @@ describe.skipIf(!hasDatabase)("provider avatars", () => {
 	});
 
 	test("linking a provider saves its picture and fills an empty profile picture", async () => {
-		const { captureProviderAvatarAfterLink, listProviderAvatars } =
-			await loadDeps();
+		const { captureProviderAvatarAfterLink, listProviderAvatars } = await loadDeps();
 		const { context, user } = await createUser(null);
 		const imageUrl = "https://img.test/google.png";
 
@@ -85,17 +82,12 @@ describe.skipIf(!hasDatabase)("provider avatars", () => {
 			hookContext(context, async () => ({ user: { image: imageUrl } })),
 		);
 
-		expect(await listProviderAvatars(user.id)).toEqual([
-			{ providerId: "discord", imageUrl },
-		]);
-		expect((await context.internalAdapter.findUserById(user.id))?.image).toBe(
-			imageUrl,
-		);
+		expect(await listProviderAvatars(user.id)).toEqual([{ providerId: "discord", imageUrl }]);
+		expect((await context.internalAdapter.findUserById(user.id))?.image).toBe(imageUrl);
 	});
 
 	test("linking a second provider keeps the current picture but saves the new one", async () => {
-		const { captureProviderAvatarAfterLink, listProviderAvatars } =
-			await loadDeps();
+		const { captureProviderAvatarAfterLink, listProviderAvatars } = await loadDeps();
 		const current = "https://img.test/current.png";
 		const { context, user } = await createUser(current);
 
@@ -106,15 +98,12 @@ describe.skipIf(!hasDatabase)("provider avatars", () => {
 			})),
 		);
 
-		expect((await context.internalAdapter.findUserById(user.id))?.image).toBe(
-			current,
-		);
+		expect((await context.internalAdapter.findUserById(user.id))?.image).toBe(current);
 		expect(await listProviderAvatars(user.id)).toHaveLength(1);
 	});
 
 	test("a failing provider or a credential account never throws or saves anything", async () => {
-		const { captureProviderAvatarAfterLink, listProviderAvatars } =
-			await loadDeps();
+		const { captureProviderAvatarAfterLink, listProviderAvatars } = await loadDeps();
 		const { context, user } = await createUser(null);
 
 		await captureProviderAvatarAfterLink(
@@ -154,11 +143,8 @@ describe.skipIf(!hasDatabase)("provider avatars", () => {
 	});
 
 	test("a sign-in on an already-linked provider fills a missing picture once", async () => {
-		const {
-			captureMissingProviderAvatarAfterUpdate,
-			saveProviderAvatar,
-			listProviderAvatars,
-		} = await loadDeps();
+		const { captureMissingProviderAvatarAfterUpdate, saveProviderAvatar, listProviderAvatars } =
+			await loadDeps();
 		const { context, user } = await createUser(null);
 		const first = "https://img.test/first.png";
 
@@ -186,11 +172,8 @@ describe.skipIf(!hasDatabase)("provider avatars", () => {
 	});
 
 	test("disconnecting a provider forgets its picture", async () => {
-		const {
-			forgetProviderAvatarAfterUnlink,
-			saveProviderAvatar,
-			listProviderAvatars,
-		} = await loadDeps();
+		const { forgetProviderAvatarAfterUnlink, saveProviderAvatar, listProviderAvatars } =
+			await loadDeps();
 		const { context, user } = await createUser(null);
 		await saveProviderAvatar({
 			userId: user.id,

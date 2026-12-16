@@ -28,7 +28,5 @@ export async function FeatureFlag({
 	const flags = Array.isArray(featureFlag) ? featureFlag : [featureFlag];
 	const user = await getFlagUser(flags);
 
-	return flags.every((flag) => featureflags.canViewFeature(flag, user))
-		? children
-		: null;
+	return flags.every((flag) => featureflags.canViewFeature(flag, user)) ? children : null;
 }

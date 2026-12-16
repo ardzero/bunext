@@ -3,10 +3,7 @@ import { cn } from "@/lib/utils";
 
 // Small uppercase link shown above a page's content, e.g. "Go home".
 // An optional leading icon is sized to match the text.
-const PageLink = ({
-	className,
-	...props
-}: React.ComponentProps<typeof Link>) => (
+const PageLink = ({ className, ...props }: React.ComponentProps<typeof Link>) => (
 	<Link
 		data-slot="page-link"
 		className={cn(

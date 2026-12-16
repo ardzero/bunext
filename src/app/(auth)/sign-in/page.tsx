@@ -4,10 +4,7 @@ import { AuthError } from "@/components/auth/auth-error";
 import { signInHref, signUpHref } from "@/components/auth/auth-paths";
 import { MagicLinkForm } from "@/components/auth/magic-link-form";
 import { SignInForm } from "@/components/auth/sign-in-form";
-import {
-	SignInMethodPanel,
-	SignInMethodToggle,
-} from "@/components/auth/sign-in-method";
+import { SignInMethodPanel, SignInMethodToggle } from "@/components/auth/sign-in-method";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import {
 	Card,
@@ -51,10 +48,7 @@ const SignInPage = async ({ searchParams }: { searchParams: SearchParams }) => {
 				{magicLinkEnabled ? (
 					<>
 						<SignInMethodPanel method="password">
-							<SignInForm
-								redirectTo={redirectTo}
-								canResetPassword={passwordResetEnabled}
-							/>
+							<SignInForm redirectTo={redirectTo} canResetPassword={passwordResetEnabled} />
 						</SignInMethodPanel>
 						<SignInMethodPanel method="magic-link">
 							<MagicLinkForm redirectTo={redirectTo} />
@@ -62,10 +56,7 @@ const SignInPage = async ({ searchParams }: { searchParams: SearchParams }) => {
 						<SignInMethodToggle />
 					</>
 				) : (
-					<SignInForm
-						redirectTo={redirectTo}
-						canResetPassword={passwordResetEnabled}
-					/>
+					<SignInForm redirectTo={redirectTo} canResetPassword={passwordResetEnabled} />
 				)}
 			</CardContent>
 			<CardFooter className="justify-center gap-1 text-muted-foreground">

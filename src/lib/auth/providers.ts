@@ -40,17 +40,15 @@ export const getProviderConfigs = (
 	},
 ];
 
-const isEnabled = (
-	provider: ProviderConfig,
-): provider is EnabledProviderConfig =>
+const isEnabled = (provider: ProviderConfig): provider is EnabledProviderConfig =>
 	Boolean(provider.clientId && provider.clientSecret);
 
-export const getEnabledProviderConfigs = (
-	source?: Partial<Record<string, string>>,
-) => getProviderConfigs(source).filter(isEnabled);
+export const getEnabledProviderConfigs = (source?: Partial<Record<string, string>>) =>
+	getProviderConfigs(source).filter(isEnabled);
 
 export const enabledProviderConfigs = getEnabledProviderConfigs();
 
-export const enabledProviders: EnabledProvider[] = enabledProviderConfigs.map(
-	({ id, label }) => ({ id, label }),
-);
+export const enabledProviders: EnabledProvider[] = enabledProviderConfigs.map(({ id, label }) => ({
+	id,
+	label,
+}));

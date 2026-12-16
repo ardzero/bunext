@@ -16,11 +16,9 @@ export const fail = (message: string): never => {
 
 // asks in a terminal; in CI or piped runs every answer is empty
 export const canPrompt = Boolean(process.stdin.isTTY);
-export const ask = (question: string) =>
-	canPrompt ? (prompt(`  ${question}`) ?? "").trim() : "";
+export const ask = (question: string) => (canPrompt ? (prompt(`  ${question}`) ?? "").trim() : "");
 
-export const isPostgresUrl = (value: string) =>
-	/^postgres(ql)?:\/\//.test(value);
+export const isPostgresUrl = (value: string) => /^postgres(ql)?:\/\//.test(value);
 
 // a value for BETTER_AUTH_SECRET
 export const generateSecret = () => randomBytes(32).toString("base64");

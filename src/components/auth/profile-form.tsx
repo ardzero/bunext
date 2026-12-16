@@ -32,13 +32,7 @@ type InlineFieldFormProps = {
 };
 
 // The input, Cancel and Save on one row, replacing a row's value while editing.
-const InlineFieldForm = ({
-	form,
-	name,
-	label,
-	onCancel,
-	inputProps,
-}: InlineFieldFormProps) => (
+const InlineFieldForm = ({ form, name, label, onCancel, inputProps }: InlineFieldFormProps) => (
 	<form
 		noValidate
 		aria-busy={form.isPending || undefined}
@@ -47,27 +41,15 @@ const InlineFieldForm = ({
 	>
 		{/* errors drop below the input */}
 		<div className="flex items-start gap-2">
-			<Field
-				data-invalid={Boolean(form.fieldErrors[name]) || undefined}
-				className="min-w-0 flex-1"
-			>
+			<Field data-invalid={Boolean(form.fieldErrors[name]) || undefined} className="min-w-0 flex-1">
 				<FieldLabel htmlFor={form.fieldId(name)} className="sr-only">
 					{label}
 				</FieldLabel>
-				<Input
-					autoFocus
-					disabled={form.isPending}
-					{...inputProps}
-					{...form.getFieldProps(name)}
-				/>
+				{/* oxlint-disable-next-line jsx-a11y/no-autofocus */}
+				<Input autoFocus disabled={form.isPending} {...inputProps} {...form.getFieldProps(name)} />
 				<FieldError {...form.getErrorProps(name)} />
 			</Field>
-			<Button
-				type="button"
-				variant="ghost"
-				disabled={form.isPending}
-				onClick={onCancel}
-			>
+			<Button type="button" variant="ghost" disabled={form.isPending} onClick={onCancel}>
 				Cancel
 			</Button>
 			<Button type="submit" disabled={form.isPending}>
@@ -89,8 +71,7 @@ type NameRowProps = { name: string };
 
 const NameRow = ({ name }: NameRowProps) => {
 	const refreshSettings = useRefreshAccountSettings();
-	const { isEditing, startEditing, stopEditing, editButtonRef } =
-		useInlineEdit();
+	const { isEditing, startEditing, stopEditing, editButtonRef } = useInlineEdit();
 
 	const form = useAuthForm({
 		schema: nameFormSchema,
@@ -126,11 +107,7 @@ const NameRow = ({ name }: NameRowProps) => {
 					<span className="min-w-0 truncate text-sm text-muted-foreground">
 						{name || "Not set"}
 					</span>
-					<EditButton
-						ref={editButtonRef}
-						aria-label="Edit name"
-						onClick={startEditing}
-					/>
+					<EditButton ref={editButtonRef} aria-label="Edit name" onClick={startEditing} />
 				</>
 			)}
 		</SettingsRow>
@@ -174,13 +151,8 @@ const PendingEmailRow = ({ pendingEmail }: PendingEmailRowProps) => {
 		});
 
 	return (
-		<SettingsRow
-			label="New email"
-			description="Open the link we sent to finish the change."
-		>
-			<span className="min-w-0 truncate text-sm text-muted-foreground">
-				{pendingEmail}
-			</span>
+		<SettingsRow label="New email" description="Open the link we sent to finish the change.">
+			<span className="min-w-0 truncate text-sm text-muted-foreground">{pendingEmail}</span>
 			<Badge variant="outline">Pending</Badge>
 			<Button
 				type="button"
@@ -188,16 +160,9 @@ const PendingEmailRow = ({ pendingEmail }: PendingEmailRowProps) => {
 				disabled={isPending || cooldown.isCoolingDown}
 				onClick={handleResend}
 			>
-				{cooldown.isCoolingDown
-					? `Resend in ${cooldown.secondsLeft}s`
-					: "Resend"}
+				{cooldown.isCoolingDown ? `Resend in ${cooldown.secondsLeft}s` : "Resend"}
 			</Button>
-			<Button
-				type="button"
-				variant="ghost"
-				disabled={isPending}
-				onClick={handleCancel}
-			>
+			<Button type="button" variant="ghost" disabled={isPending} onClick={handleCancel}>
 				Cancel
 			</Button>
 		</SettingsRow>
@@ -218,16 +183,10 @@ type EmailRowProps = {
  * opened; an unverified one changes right away and the new one gets a
  * verification link. Either link returns to this tab.
  */
-const EmailRow = ({
-	email,
-	emailVerified,
-	canChangeEmail,
-	pendingEmail,
-}: EmailRowProps) => {
+const EmailRow = ({ email, emailVerified, canChangeEmail, pendingEmail }: EmailRowProps) => {
 	const callbackURL = useProfileHref();
 	const refreshSettings = useRefreshAccountSettings();
-	const { isEditing, startEditing, stopEditing, editButtonRef } =
-		useInlineEdit();
+	const { isEditing, startEditing, stopEditing, editButtonRef } = useInlineEdit();
 
 	const form = useAuthForm({
 		schema: emailFormSchema,
@@ -272,20 +231,14 @@ const EmailRow = ({
 					/>
 				) : (
 					<>
-						<span className="min-w-0 truncate text-sm text-muted-foreground">
-							{email}
-						</span>
+						<span className="min-w-0 truncate text-sm text-muted-foreground">{email}</span>
 						{emailVerified ? (
 							<Badge variant="secondary">Verified</Badge>
 						) : (
 							<Badge variant="outline">Unverified</Badge>
 						)}
 						{canChangeEmail && (
-							<EditButton
-								ref={editButtonRef}
-								aria-label="Edit email"
-								onClick={startEditing}
-							/>
+							<EditButton ref={editButtonRef} aria-label="Edit email" onClick={startEditing} />
 						)}
 					</>
 				)}
@@ -302,12 +255,7 @@ type ProfileFormProps = React.ComponentProps<typeof SettingsGroup> & {
 };
 
 // Name and email, each edited inline behind an Edit button.
-const ProfileForm = ({
-	user,
-	canChangeEmail,
-	pendingEmail,
-	...props
-}: ProfileFormProps) => (
+const ProfileForm = ({ user, canChangeEmail, pendingEmail, ...props }: ProfileFormProps) => (
 	<SettingsGroup data-slot="profile-form" {...props}>
 		<NameRow name={user.name} />
 		<EmailRow

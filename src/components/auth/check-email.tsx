@@ -24,30 +24,19 @@ const CheckEmail = ({ className, children, ...props }: CheckEmailProps) => (
 		{...props}
 	>
 		<div className="flex size-10 items-center justify-center rounded-full bg-muted">
-			<MailCheckIcon
-				aria-hidden="true"
-				className="size-5 text-muted-foreground"
-			/>
+			<MailCheckIcon aria-hidden="true" className="size-5 text-muted-foreground" />
 		</div>
 		{children}
 	</div>
 );
 
-const CheckEmailTitle = ({
-	className,
-	...props
-}: React.ComponentProps<"h2">) => (
-	<h2
-		data-slot="check-email-title"
-		className={cn("text-base font-medium", className)}
-		{...props}
-	/>
+const CheckEmailTitle = ({ className, children, ...props }: React.ComponentProps<"h2">) => (
+	<h2 data-slot="check-email-title" className={cn("text-base font-medium", className)} {...props}>
+		{children}
+	</h2>
 );
 
-const CheckEmailDescription = ({
-	className,
-	...props
-}: React.ComponentProps<"p">) => (
+const CheckEmailDescription = ({ className, ...props }: React.ComponentProps<"p">) => (
 	<p
 		data-slot="check-email-description"
 		className={cn(
@@ -58,10 +47,7 @@ const CheckEmailDescription = ({
 	/>
 );
 
-const CheckEmailActions = ({
-	className,
-	...props
-}: React.ComponentProps<"div">) => (
+const CheckEmailActions = ({ className, ...props }: React.ComponentProps<"div">) => (
 	<div
 		data-slot="check-email-actions"
 		className={cn("flex w-full flex-col gap-2", className)}
@@ -71,10 +57,7 @@ const CheckEmailActions = ({
 
 type ResendResult = { error?: AuthErrorLike | null } | void;
 
-type ResendButtonProps = Omit<
-	React.ComponentProps<typeof Button>,
-	"onClick"
-> & {
+type ResendButtonProps = Omit<React.ComponentProps<typeof Button>, "onClick"> & {
 	onResend: () => Promise<ResendResult>;
 	cooldownSeconds?: number;
 };
@@ -117,10 +100,4 @@ const ResendButton = ({
 	);
 };
 
-export {
-	CheckEmail,
-	CheckEmailTitle,
-	CheckEmailDescription,
-	CheckEmailActions,
-	ResendButton,
-};
+export { CheckEmail, CheckEmailTitle, CheckEmailDescription, CheckEmailActions, ResendButton };

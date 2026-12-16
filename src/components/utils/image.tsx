@@ -17,8 +17,7 @@ type UseBlurImageForGeneratedBlur = {
 
 type ImagePlaceholderProps =
 	| {
-			placeholder?:
-				Exclude<ImageProps["placeholder"], "blur"> | "color" | "shimmer";
+			placeholder?: Exclude<ImageProps["placeholder"], "blur"> | "color" | "shimmer";
 			blurDataURL?: string;
 	  }
 	| UseBlurImageForGeneratedBlur
@@ -38,10 +37,7 @@ export type BunextImageProps = Omit<
 		height?: number;
 	};
 
-type BunextImagePropsWithDimensions = Omit<
-	BunextImageProps,
-	"width" | "height"
-> & {
+type BunextImagePropsWithDimensions = Omit<BunextImageProps, "width" | "height"> & {
 	width: number;
 	height: number;
 };
@@ -73,9 +69,7 @@ const resolveDimensions = async (
 	const intrinsic: { width: number; height: number } | null =
 		staticDims ?? (await getImageDimensions(toSrcString(src)));
 	if (intrinsic == null) {
-		throw new Error(
-			"Could not infer image dimensions. Pass width and height explicitly.",
-		);
+		throw new Error("Could not infer image dimensions. Pass width and height explicitly.");
 	}
 	const iw = intrinsic.width;
 	const ih = intrinsic.height;
@@ -85,23 +79,13 @@ const resolveDimensions = async (
 	return { width: iw, height: ih };
 };
 
-const Img = ({
-	src,
-	width,
-	height,
-	alt,
-	...props
-}: BunextImagePropsWithDimensions) => {
+const Img = ({ src, width, height, alt, ...props }: BunextImagePropsWithDimensions) => {
 	const srcStr = toSrcString(src);
 	return (
 		<NextImageComponent
 			width={width}
 			height={height}
-			alt={
-				alt ||
-				srcStr.substring(srcStr.lastIndexOf("/") + 1).slice(0, 20) ||
-				"Picture Element"
-			}
+			alt={alt || srcStr.substring(srcStr.lastIndexOf("/") + 1).slice(0, 20) || "Picture Element"}
 			src={typeof src === "string" ? cleanSrc(src) : src}
 			draggable="false"
 			sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -154,9 +138,7 @@ export const Image = async (props: BunextImageProps) => {
 		return (
 			<Img
 				{...resolvedProps}
-				placeholder={`data:image/svg+xml;base64,${svgToBase64(
-					shimmer(500, 300),
-				)}`}
+				placeholder={`data:image/svg+xml;base64,${svgToBase64(shimmer(500, 300))}`}
 				alt={props.alt || ""}
 			/>
 		);

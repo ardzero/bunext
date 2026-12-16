@@ -13,9 +13,7 @@ const definedEnv = Object.fromEntries(
 );
 
 const requiredAtRuntime = (message: string) =>
-	isBuildPhase
-		? z.string().default("")
-		: z.string({ error: message }).min(1, message);
+	isBuildPhase ? z.string().default("") : z.string({ error: message }).min(1, message);
 
 const secretSchema = isRuntimeProduction
 	? z
@@ -31,8 +29,7 @@ const isSecureAuthURL = (url: string) => {
 	const { protocol, hostname } = new URL(url);
 	return (
 		protocol === "https:" ||
-		(protocol === "http:" &&
-			["localhost", "127.0.0.1", "[::1]"].includes(hostname))
+		(protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(hostname))
 	);
 };
 
@@ -47,9 +44,7 @@ const authURLSchema = isRuntimeProduction
 	: z.url().optional();
 
 const envSchema = z.object({
-	NODE_ENV: z
-		.enum(["development", "production", "test"])
-		.default("development"),
+	NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 	BETTER_AUTH_SECRET: secretSchema,
 	BETTER_AUTH_URL: authURLSchema,
 	// set by Vercel; used when BETTER_AUTH_URL is not set
@@ -86,8 +81,7 @@ const parseEnv = (): Env => {
 
 export const env = parseEnv();
 
-const toOrigin = (host: string | undefined) =>
-	host ? `https://${host}` : undefined;
+const toOrigin = (host: string | undefined) => (host ? `https://${host}` : undefined);
 
 // Vercel: production uses the project's production domain, previews the
 // branch URL (stable per branch), then the per-deployment URL
@@ -106,8 +100,7 @@ export const trustedOrigins = [
 	toOrigin(env.VERCEL_BRANCH_URL),
 	toOrigin(env.VERCEL_URL),
 ].filter(
-	(origin, index, all): origin is string =>
-		Boolean(origin) && all.indexOf(origin) === index,
+	(origin, index, all): origin is string => Boolean(origin) && all.indexOf(origin) === index,
 );
 
 if (isRuntimeProduction && !baseURL) {
@@ -116,11 +109,7 @@ if (isRuntimeProduction && !baseURL) {
 	);
 }
 
-if (
-	isRuntimeProduction &&
-	!(env.RESEND_API_KEY && env.MAIL_FROM) &&
-	!env.ALLOW_NO_MAILER
-) {
+if (isRuntimeProduction && !(env.RESEND_API_KEY && env.MAIL_FROM) && !env.ALLOW_NO_MAILER) {
 	throw new Error(
 		"Invalid environment variables:\n  - RESEND_API_KEY, MAIL_FROM: a mailer is required in production. Set both, or set ALLOW_NO_MAILER=true to run without email (password reset and magic links are turned off, sign-up skips email verification).",
 	);

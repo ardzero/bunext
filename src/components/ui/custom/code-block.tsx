@@ -53,10 +53,7 @@ type LineMarkerOpts = {
 function escapeHtml(raw: string) {
 	return raw.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
-function getLineMarkerClasses(
-	lineNum: number,
-	opts?: LineMarkerOpts,
-): string[] {
+function getLineMarkerClasses(lineNum: number, opts?: LineMarkerOpts): string[] {
 	const classes: string[] = [];
 	if (opts?.highlightLines?.includes(lineNum)) classes.push("highlighted");
 	if (opts?.addedLines?.includes(lineNum)) classes.push("added");
@@ -84,9 +81,7 @@ function lineClassTransformer(opts?: LineMarkerOpts): ShikiTransformer {
 			const markerClasses = getLineMarkerClasses(line, opts);
 			if (markerClasses.length) {
 				node.properties.class =
-					((node.properties.class as string) || "") +
-					" " +
-					markerClasses.join(" ");
+					((node.properties.class as string) || "") + " " + markerClasses.join(" ");
 			}
 			return node;
 		},
@@ -113,8 +108,7 @@ export function CodeBlock({
 	const lineCount = code.trim().split(/\r?\n/).length;
 	const effectiveShowLineNumbers = showLineNumbers && lineCount > 1;
 
-	const hasLineMarkers =
-		!!highlightLines?.length || !!addedLines?.length || !!removedLines?.length;
+	const hasLineMarkers = !!highlightLines?.length || !!addedLines?.length || !!removedLines?.length;
 
 	const highlightKey = JSON.stringify(highlightLines);
 	const addedKey = JSON.stringify(addedLines);
@@ -122,11 +116,9 @@ export function CodeBlock({
 
 	const transformer = useMemo(
 		() =>
-			hasLineMarkers
-				? lineClassTransformer({ highlightLines, addedLines, removedLines })
-				: null,
+			hasLineMarkers ? lineClassTransformer({ highlightLines, addedLines, removedLines }) : null,
 		// Stable deps: compare array values (keys) not references
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react-hooks/exhaustive-deps
 		[highlightKey, addedKey, removedKey],
 	);
 
@@ -167,15 +159,7 @@ export function CodeBlock({
 		return () => {
 			cancelled = true;
 		};
-	}, [
-		code,
-		language,
-		transformer,
-		colorScheme,
-		highlightLines,
-		addedLines,
-		removedLines,
-	]);
+	}, [code, language, transformer, colorScheme, highlightLines, addedLines, removedLines]);
 
 	const initialFallbackHtml = useMemo(
 		() =>
@@ -185,7 +169,7 @@ export function CodeBlock({
 				removedLines,
 			}),
 		// Stable deps: compare array values (keys) not references
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react-hooks/exhaustive-deps
 		[code, highlightKey, addedKey, removedKey],
 	);
 
@@ -202,9 +186,7 @@ export function CodeBlock({
 			{/* Header bar */}
 			{(filename || (showCopyButton && filename)) && (
 				<div className="flex items-center border-b border-border bg-muted px-4 py-2">
-					<span className="font-mono text-xs text-muted-foreground">
-						{filename}
-					</span>
+					<span className="font-mono text-xs text-muted-foreground">{filename}</span>
 					{showCopyButton && (
 						<div className="ml-auto">
 							<CopyButton
@@ -220,9 +202,7 @@ export function CodeBlock({
 			)}
 
 			{/* Code area */}
-			<div
-				className={cn("overflow-x-auto", showCopyButton && !filename && "pr-6")}
-			>
+			<div className={cn("overflow-x-auto", showCopyButton && !filename && "pr-6")}>
 				<div
 					className={cn(
 						// pre/code resets
@@ -246,23 +226,15 @@ export function CodeBlock({
 					)}
 					style={
 						{
-							"--cb-hl-bg":
-								CODE_BLOCK_THEME.lineColors.highlight[colorScheme].bg,
-							"--cb-hl-border":
-								CODE_BLOCK_THEME.lineColors.highlight[colorScheme].border,
-							"--cb-hl-text":
-								CODE_BLOCK_THEME.lineColors.highlight[colorScheme].text,
+							"--cb-hl-bg": CODE_BLOCK_THEME.lineColors.highlight[colorScheme].bg,
+							"--cb-hl-border": CODE_BLOCK_THEME.lineColors.highlight[colorScheme].border,
+							"--cb-hl-text": CODE_BLOCK_THEME.lineColors.highlight[colorScheme].text,
 							"--cb-add-bg": CODE_BLOCK_THEME.lineColors.added[colorScheme].bg,
-							"--cb-add-border":
-								CODE_BLOCK_THEME.lineColors.added[colorScheme].border,
-							"--cb-add-text":
-								CODE_BLOCK_THEME.lineColors.added[colorScheme].text,
-							"--cb-rem-bg":
-								CODE_BLOCK_THEME.lineColors.removed[colorScheme].bg,
-							"--cb-rem-border":
-								CODE_BLOCK_THEME.lineColors.removed[colorScheme].border,
-							"--cb-rem-text":
-								CODE_BLOCK_THEME.lineColors.removed[colorScheme].text,
+							"--cb-add-border": CODE_BLOCK_THEME.lineColors.added[colorScheme].border,
+							"--cb-add-text": CODE_BLOCK_THEME.lineColors.added[colorScheme].text,
+							"--cb-rem-bg": CODE_BLOCK_THEME.lineColors.removed[colorScheme].bg,
+							"--cb-rem-border": CODE_BLOCK_THEME.lineColors.removed[colorScheme].border,
+							"--cb-rem-text": CODE_BLOCK_THEME.lineColors.removed[colorScheme].text,
 						} as React.CSSProperties
 					}
 					dangerouslySetInnerHTML={{ __html: fallbackHtml }}

@@ -2,26 +2,14 @@
 
 import { useState, useTransition } from "react";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
-import {
-	MonitorIcon,
-	RefreshCwIcon,
-	SmartphoneIcon,
-	XIcon,
-} from "lucide-react";
+import { MonitorIcon, RefreshCwIcon, SmartphoneIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
-import {
-	deviceSettingsQuery,
-	useRefreshAccountSettings,
-} from "./account-settings-state";
+import { deviceSettingsQuery, useRefreshAccountSettings } from "./account-settings-state";
 import { getAuthErrorMessage } from "./auth-error";
-import {
-	SettingsGroup,
-	SettingsGroupHeader,
-	SettingsListLabel,
-} from "./settings-layout";
+import { SettingsGroup, SettingsGroupHeader, SettingsListLabel } from "./settings-layout";
 
 type SessionItem = {
 	id: string;
@@ -89,10 +77,7 @@ const SessionRow = ({
 
 	return (
 		<li className="flex items-center gap-3">
-			<DeviceIcon
-				aria-hidden="true"
-				className="size-5 shrink-0 text-muted-foreground"
-			/>
+			<DeviceIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
 			<div className="flex min-w-0 flex-1 flex-col">
 				<span className="truncate">
 					{device.os} • {device.browser}
@@ -130,35 +115,23 @@ type ActiveSessionsProps = React.ComponentProps<typeof SettingsGroup> & {
 
 // Devices where the user is signed in: this one first, then the rest, each
 // with its own sign-out button, plus "Sign out other devices".
-const ActiveSessions = ({
-	sessions,
-	currentSessionId,
-	...props
-}: ActiveSessionsProps) => {
+const ActiveSessions = ({ sessions, currentSessionId, ...props }: ActiveSessionsProps) => {
 	const refreshSettings = useRefreshAccountSettings();
 	const queryClient = useQueryClient();
-	const isRefreshing =
-		useIsFetching({ queryKey: deviceSettingsQuery.queryKey }) > 0;
+	const isRefreshing = useIsFetching({ queryKey: deviceSettingsQuery.queryKey }) > 0;
 	const [isPending, startTransition] = useTransition();
 	// a session token, or "others" for "Sign out other devices"
 	const [pendingTarget, setPendingTarget] = useState<string | null>(null);
 
-	const currentSession = sessions.find(
-		(session) => session.id === currentSessionId,
-	);
-	const otherSessions = sessions.filter(
-		(session) => session.id !== currentSessionId,
-	);
+	const currentSession = sessions.find((session) => session.id === currentSessionId);
+	const otherSessions = sessions.filter((session) => session.id !== currentSessionId);
 
 	// refetch only the device list, e.g. after signing in somewhere else
 	const handleRefresh = async () => {
 		await queryClient.refetchQueries({
 			queryKey: deviceSettingsQuery.queryKey,
 		});
-		if (
-			queryClient.getQueryState(deviceSettingsQuery.queryKey)?.status ===
-			"error"
-		) {
+		if (queryClient.getQueryState(deviceSettingsQuery.queryKey)?.status === "error") {
 			toast.error("Couldn't refresh devices. Try again.");
 		}
 	};

@@ -8,9 +8,7 @@ export const requireDeletionPassword = async (ctx: GenericEndpointContext) => {
 	const session = await getAuthoritativeSessionFromCtx(ctx);
 	if (!session) throw new APIError("UNAUTHORIZED");
 
-	const account = await ctx.context.internalAdapter.findCredentialAccount(
-		session.user.id,
-	);
+	const account = await ctx.context.internalAdapter.findCredentialAccount(session.user.id);
 	if (
 		!account?.password ||
 		(typeof ctx.body?.password === "string" && ctx.body.password.length > 0)

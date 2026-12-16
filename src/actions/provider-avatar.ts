@@ -21,18 +21,13 @@ const isProviderId = (value: string): value is (typeof PROVIDER_IDS)[number] =>
 	(PROVIDER_IDS as readonly string[]).includes(value);
 
 // the signed-in user's account row for a provider, if connected
-const findConnectedAccount = async (
-	requestHeaders: Headers,
-	providerId: string,
-) => {
+const findConnectedAccount = async (requestHeaders: Headers, providerId: string) => {
 	const accounts = await auth.api.listUserAccounts({ headers: requestHeaders });
 	return accounts.find((item) => item.providerId === providerId) ?? null;
 };
 
 // Make a connected provider's saved picture the profile picture.
-export const selectProviderAvatar = async (
-	providerId: string,
-): Promise<ProviderAvatarResult> => {
+export const selectProviderAvatar = async (providerId: string): Promise<ProviderAvatarResult> => {
 	const { user } = await requireSession();
 	if (!isProviderId(providerId)) return { error: "Unknown provider." };
 
@@ -52,9 +47,7 @@ export const selectProviderAvatar = async (
 
 // Pull the latest picture from the provider. When that provider's picture is
 // the one in use, the profile picture follows it.
-export const refreshProviderAvatar = async (
-	providerId: string,
-): Promise<ProviderAvatarResult> => {
+export const refreshProviderAvatar = async (providerId: string): Promise<ProviderAvatarResult> => {
 	const { user } = await requireSession();
 	if (!isProviderId(providerId)) return { error: "Unknown provider." };
 
@@ -71,9 +64,7 @@ export const refreshProviderAvatar = async (
 	if (!account) return { error: "This provider isn't connected." };
 
 	const context = await auth.$context;
-	const provider = context.socialProviders.find(
-		(item) => item.id === providerId,
-	);
+	const provider = context.socialProviders.find((item) => item.id === providerId);
 	if (!provider) return { error: "This provider isn't available." };
 
 	// refreshes the access token first when it has expired

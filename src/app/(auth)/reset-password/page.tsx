@@ -16,11 +16,7 @@ import { getParam, type SearchParams } from "@/lib/auth/search-params";
 
 export const metadata: Metadata = { title: "Reset password" };
 
-const ResetPasswordPage = async ({
-	searchParams,
-}: {
-	searchParams: SearchParams;
-}) => {
+const ResetPasswordPage = async ({ searchParams }: { searchParams: SearchParams }) => {
 	if (!passwordResetEnabled) notFound();
 	const params = await searchParams;
 
@@ -28,15 +24,10 @@ const ResetPasswordPage = async ({
 		<Card>
 			<CardHeader className="text-center">
 				<CardTitle className="text-lg">Choose a new password</CardTitle>
-				<CardDescription>
-					You&apos;ll be signed out on your other devices.
-				</CardDescription>
+				<CardDescription>You&apos;ll be signed out on your other devices.</CardDescription>
 			</CardHeader>
 			<CardContent>
-				<ResetPasswordForm
-					token={getParam(params, "token")}
-					error={getParam(params, "error")}
-				/>
+				<ResetPasswordForm token={getParam(params, "token")} error={getParam(params, "error")} />
 			</CardContent>
 			<CardFooter className="justify-center">
 				<Link

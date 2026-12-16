@@ -53,9 +53,7 @@ export const getSignInSettings = async () => {
 			accountId,
 		})),
 		providers: enabledProviders,
-		hasPassword: accounts.some(
-			(account) => account.providerId === CREDENTIAL_PROVIDER_ID,
-		),
+		hasPassword: accounts.some((account) => account.providerId === CREDENTIAL_PROVIDER_ID),
 	};
 };
 
@@ -76,16 +74,14 @@ export const getDeviceSettings = async () => {
 	).filter(({ expiresAt }) => expiresAt > now);
 	return {
 		needsSignIn: false as const,
-		sessions: sessions.map(
-			({ id, token, userAgent, ipAddress, createdAt, updatedAt }) => ({
-				id,
-				token,
-				userAgent,
-				ipAddress,
-				createdAt,
-				updatedAt,
-			}),
-		),
+		sessions: sessions.map(({ id, token, userAgent, ipAddress, createdAt, updatedAt }) => ({
+			id,
+			token,
+			userAgent,
+			ipAddress,
+			createdAt,
+			updatedAt,
+		})),
 		currentSessionId: session.id,
 	};
 };

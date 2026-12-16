@@ -1,11 +1,6 @@
 "use client";
 
-import {
-	LayoutDashboardIcon,
-	ShieldIcon,
-	SettingsIcon,
-	LogOutIcon,
-} from "lucide-react";
+import { LayoutDashboardIcon, ShieldIcon, SettingsIcon, LogOutIcon } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,13 +30,7 @@ const handleSignOutSelect = (event: Event) => event.preventDefault();
 
 // Avatar trigger with the account menu: Dashboard, Settings (opens the settings dialog),
 // Admin and Sign out.
-const UserButtonMenu = ({
-	user,
-	roles,
-	isAdmin,
-	className,
-	...props
-}: UserButtonMenuProps) => {
+const UserButtonMenu = ({ user, roles, isAdmin, className, ...props }: UserButtonMenuProps) => {
 	const { openSettings } = useAccountSettings();
 	const handleSettingsSelect = () => void openSettings();
 
@@ -61,25 +50,15 @@ const UserButtonMenu = ({
 					<UserAvatar user={user} />
 				</Button>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent
-				align="end"
-				className="w-64 max-w-[calc(100vw-2rem)]"
-			>
+			<DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-2rem)]">
 				<DropdownMenuLabel className="flex items-center gap-2 py-2 text-foreground">
 					<UserAvatar user={user} />
 					<div className="flex min-w-0 flex-1 flex-col">
-						<span className="truncate text-sm font-medium">
-							{user.name || user.email}
-						</span>
-						<span className="truncate text-xs font-normal text-muted-foreground">
-							{user.email}
-						</span>
+						<span className="truncate text-sm font-medium">{user.name || user.email}</span>
+						<span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
 					</div>
 					{roles.map((role) => (
-						<Badge
-							key={role}
-							variant={role === "admin" ? "default" : "secondary"}
-						>
+						<Badge key={role} variant={role === "admin" ? "default" : "secondary"}>
 							{role}
 						</Badge>
 					))}

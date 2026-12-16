@@ -14,11 +14,7 @@ type PasswordInputProps = Omit<React.ComponentProps<"input">, "type"> & {
 	autoComplete: "current-password" | "new-password";
 };
 
-const PasswordInput = ({
-	className,
-	disabled,
-	...props
-}: PasswordInputProps) => {
+const PasswordInput = ({ className, disabled, ...props }: PasswordInputProps) => {
 	const [isVisible, setIsVisible] = useState(false);
 
 	const handleToggleVisibility = () => setIsVisible((visible) => !visible);
@@ -41,11 +37,7 @@ const PasswordInput = ({
 					disabled={disabled}
 					onClick={handleToggleVisibility}
 				>
-					{isVisible ? (
-						<EyeOffIcon aria-hidden="true" />
-					) : (
-						<EyeIcon aria-hidden="true" />
-					)}
+					{isVisible ? <EyeOffIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
 				</InputGroupButton>
 			</InputGroupAddon>
 		</InputGroup>

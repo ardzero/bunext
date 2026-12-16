@@ -65,19 +65,9 @@ const listVariables = (target: Target) => {
 	);
 };
 
-const addVariable = (
-	target: Target,
-	{ key, value, sensitive }: EnvVariable,
-) => {
+const addVariable = (target: Target, { key, value, sensitive }: EnvVariable) => {
 	const { ok, stderr } = runVercel(
-		[
-			"env",
-			"add",
-			key,
-			target,
-			sensitive ? "--sensitive" : "--no-sensitive",
-			"--yes",
-		],
+		["env", "add", key, target, sensitive ? "--sensitive" : "--no-sensitive", "--yes"],
 		value,
 	);
 	if (!ok) fail(`Could not add ${key} to ${target}: ${stderr}`);
@@ -92,10 +82,7 @@ const secretVariables = (existing: Set<string>): EnvVariable[] =>
 		: [{ key: "BETTER_AUTH_SECRET", value: generateSecret(), sensitive: true }];
 
 // asks for the target's database and migrates it before the URL is saved
-const databaseVariables = async (
-	target: Target,
-	existing: Set<string>,
-): Promise<EnvVariable[]> => {
+const databaseVariables = async (target: Target, existing: Set<string>): Promise<EnvVariable[]> => {
 	if (existing.has("DATABASE_URL")) {
 		note(
 			`${target}: DATABASE_URL is already set; migrate it with \`bun run db:migrate\` if you haven't`,
@@ -125,18 +112,13 @@ const databaseVariables = async (
 };
 
 // production (previews included) refuses to start without a mailer decision
-const mailerVariables = (
-	target: Target,
-	existing: Set<string>,
-): EnvVariable[] => {
+const mailerVariables = (target: Target, existing: Set<string>): EnvVariable[] => {
 	if (existing.has("ALLOW_NO_MAILER")) return [];
 
 	// asks only for what's missing, so an interrupted run can be finished
 	const variables: EnvVariable[] = [];
 	if (!existing.has("RESEND_API_KEY")) {
-		const apiKey = ask(
-			`${target} Resend API key (Enter to run without email):`,
-		);
+		const apiKey = ask(`${target} Resend API key (Enter to run without email):`);
 		if (!apiKey) {
 			note(`${target}: no mailer, so password reset and magic links are off`);
 			return [{ key: "ALLOW_NO_MAILER", value: "true", sensitive: false }];

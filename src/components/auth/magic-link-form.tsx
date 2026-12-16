@@ -3,12 +3,7 @@
 import { useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
@@ -33,11 +28,7 @@ type MagicLinkFormProps = Omit<React.ComponentProps<"form">, "onSubmit"> & {
 	redirectTo: string;
 };
 
-const MagicLinkForm = ({
-	redirectTo,
-	className,
-	...props
-}: MagicLinkFormProps) => {
+const MagicLinkForm = ({ redirectTo, className, ...props }: MagicLinkFormProps) => {
 	const [sentTo, setSentTo] = useState<string | null>(null);
 
 	// an expired or reused link lands back here with the magic-link form selected
@@ -70,8 +61,8 @@ const MagicLinkForm = ({
 			<CheckEmail data-slot="magic-link-form" className={className}>
 				<CheckEmailTitle>Check your email</CheckEmailTitle>
 				<CheckEmailDescription>
-					If <strong>{sentTo}</strong> can sign in here, a sign-in link is on
-					its way. It expires in 10 minutes and works once.
+					If <strong>{sentTo}</strong> can sign in here, a sign-in link is on its way. It expires in
+					10 minutes and works once.
 				</CheckEmailDescription>
 				<CheckEmailActions>
 					<ResendButton onResend={handleResend} />

@@ -26,11 +26,7 @@ type QueryPanelProps<TData> = {
 };
 
 // loading and error states shared by every tab
-const QueryPanel = <TData,>({
-	section,
-	query,
-	children,
-}: QueryPanelProps<TData>) => {
+const QueryPanel = <TData,>({ section, query, children }: QueryPanelProps<TData>) => {
 	const handleRetry = () => void query.refetch();
 
 	if (query.isPending) return <SectionSkeleton section={section} />;
@@ -55,11 +51,7 @@ const ProfilePanel = () => (
 	<QueryPanel section="profile" query={useQuery(profileSettingsQuery)}>
 		{({ user, canChangeEmail, pendingEmail, providers, avatars }) => (
 			<>
-				<ProfileForm
-					user={user}
-					canChangeEmail={canChangeEmail}
-					pendingEmail={pendingEmail}
-				/>
+				<ProfileForm user={user} canChangeEmail={canChangeEmail} pendingEmail={pendingEmail} />
 				<ProfilePicture user={user} providers={providers} avatars={avatars} />
 			</>
 		)}
@@ -73,11 +65,7 @@ const SignInPanel = () => {
 			{({ hasPassword, providers, accounts }) => (
 				<>
 					{hasPassword ? <ChangePasswordForm /> : <SetPasswordForm />}
-					<ConnectedAccounts
-						providers={providers}
-						accounts={accounts}
-						error={linkError}
-					/>
+					<ConnectedAccounts providers={providers} accounts={accounts} error={linkError} />
 				</>
 			)}
 		</QueryPanel>
@@ -90,10 +78,7 @@ const DevicesPanel = () => (
 			data.needsSignIn ? (
 				<SignInAgain section="devices" />
 			) : (
-				<ActiveSessions
-					sessions={data.sessions}
-					currentSessionId={data.currentSessionId}
-				/>
+				<ActiveSessions sessions={data.sessions} currentSessionId={data.currentSessionId} />
 			)
 		}
 	</QueryPanel>

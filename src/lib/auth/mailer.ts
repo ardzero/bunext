@@ -27,8 +27,7 @@ const createResendMailer = (apiKey: string, from: string): Mailer => {
 	return {
 		sendMail: async ({ to, subject, html }) => {
 			const { error } = await resend.emails.send({ from, to, subject, html });
-			if (error)
-				throw new Error(`Resend failed to send mail: ${error.message}`);
+			if (error) throw new Error(`Resend failed to send mail: ${error.message}`);
 		},
 	};
 };

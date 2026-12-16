@@ -16,9 +16,7 @@ export default function GlobalError({
 			<body>
 				<div className="flex min-h-screen motion-blur-in-[50px] flex-col items-center justify-center">
 					<h1 className="motion-preset-seesaw text-9xl font-bold">500</h1>
-					<h2 className="text-2xl font-bold">
-						{error.message || "Something went wrong!"}
-					</h2>
+					<h2 className="text-2xl font-bold">{error.message || "Something went wrong!"}</h2>
 					<div className="flex flex-wrap items-center justify-center gap-2">
 						<p className="mt-2">We apologize for the inconvenience</p>
 						{error.digest && (

@@ -17,19 +17,11 @@ export const saveProviderAvatar = async (avatar: {
 			set: { imageUrl: avatar.imageUrl, updatedAt: new Date() },
 		});
 
-export const findProviderAvatar = async (
-	userId: string,
-	providerId: string,
-) => {
+export const findProviderAvatar = async (userId: string, providerId: string) => {
 	const [row] = await db
 		.select()
 		.from(providerAvatar)
-		.where(
-			and(
-				eq(providerAvatar.userId, userId),
-				eq(providerAvatar.providerId, providerId),
-			),
-		);
+		.where(and(eq(providerAvatar.userId, userId), eq(providerAvatar.providerId, providerId)));
 	return row ?? null;
 };
 
@@ -42,27 +34,17 @@ export const listProviderAvatars = async (userId: string) =>
 		.from(providerAvatar)
 		.where(eq(providerAvatar.userId, userId));
 
-export const deleteProviderAvatar = async (
-	userId: string,
-	providerId: string,
-) =>
+export const deleteProviderAvatar = async (userId: string, providerId: string) =>
 	db
 		.delete(providerAvatar)
-		.where(
-			and(
-				eq(providerAvatar.userId, userId),
-				eq(providerAvatar.providerId, providerId),
-			),
-		);
+		.where(and(eq(providerAvatar.userId, userId), eq(providerAvatar.providerId, providerId)));
 
 type ProviderTokens = { accessToken: string; idToken?: string };
 
 // the part of a Better Auth social provider this file uses
 type ProfileProvider = {
 	id: string;
-	getUserInfo: (
-		tokens: ProviderTokens,
-	) => Promise<{ user: { image?: string | null } } | null>;
+	getUserInfo: (tokens: ProviderTokens) => Promise<{ user: { image?: string | null } } | null>;
 };
 
 const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
@@ -73,10 +55,7 @@ const PROVIDER_TIMEOUT_MS = 5000;
 const withTimeout = <T>(promise: Promise<T>) => {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeout = new Promise<never>((_, reject) => {
-		timer = setTimeout(
-			() => reject(new Error("Provider request timed out")),
-			PROVIDER_TIMEOUT_MS,
-		);
+		timer = setTimeout(() => reject(new Error("Provider request timed out")), PROVIDER_TIMEOUT_MS);
 	});
 	return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 };
@@ -99,10 +78,7 @@ const fetchGoogleImage = async (accessToken: string) => {
 
 // The provider's current profile picture, or null when it has none. Throws
 // when the provider can't be reached or rejects the token.
-export const fetchProviderImage = async (
-	provider: ProfileProvider,
-	tokens: ProviderTokens,
-) => {
+export const fetchProviderImage = async (provider: ProfileProvider, tokens: ProviderTokens) => {
 	if (provider.id === "google") return fetchGoogleImage(tokens.accessToken);
 
 	const info = await withTimeout(provider.getUserInfo(tokens));

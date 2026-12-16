@@ -5,12 +5,7 @@ import { CheckIcon, CircleIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
@@ -25,12 +20,7 @@ import {
 	ResendButton,
 } from "./check-email";
 import { PasswordInput } from "./password-input";
-import {
-	emailSchema,
-	nameSchema,
-	PASSWORD_MIN_LENGTH,
-	passwordSchema,
-} from "./schemas";
+import { emailSchema, nameSchema, PASSWORD_MIN_LENGTH, passwordSchema } from "./schemas";
 import { useAuthForm } from "./use-auth-form";
 
 const signUpSchema = z.object({
@@ -42,11 +32,7 @@ const signUpSchema = z.object({
 type PasswordRulesProps = React.ComponentProps<"ul"> & { password: string };
 
 // password requirements, visible before the first submit
-const PasswordRules = ({
-	password,
-	className,
-	...props
-}: PasswordRulesProps) => {
+const PasswordRules = ({ password, className, ...props }: PasswordRulesProps) => {
 	const rules = [
 		{
 			label: `At least ${PASSWORD_MIN_LENGTH} characters`,
@@ -57,10 +43,7 @@ const PasswordRules = ({
 	return (
 		<ul
 			data-slot="password-rules"
-			className={cn(
-				"flex flex-col gap-1 text-sm text-muted-foreground",
-				className,
-			)}
+			className={cn("flex flex-col gap-1 text-sm text-muted-foreground", className)}
 			{...props}
 		>
 			{rules.map((rule) => (
@@ -89,9 +72,7 @@ type SignUpFormProps = Omit<React.ComponentProps<"form">, "onSubmit"> & {
 const SignUpForm = ({ redirectTo, className, ...props }: SignUpFormProps) => {
 	const router = useRouter();
 	const [password, setPassword] = useState("");
-	const [pendingVerificationEmail, setPendingVerificationEmail] = useState<
-		string | null
-	>(null);
+	const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
 
 	const form = useAuthForm({
 		schema: signUpSchema,
@@ -137,9 +118,8 @@ const SignUpForm = ({ redirectTo, className, ...props }: SignUpFormProps) => {
 			<CheckEmail data-slot="sign-up-form" className={className}>
 				<CheckEmailTitle>Check your email</CheckEmailTitle>
 				<CheckEmailDescription>
-					We sent a verification link to{" "}
-					<strong>{pendingVerificationEmail}</strong>. Open it to activate your
-					account.
+					We sent a verification link to <strong>{pendingVerificationEmail}</strong>. Open it to
+					activate your account.
 				</CheckEmailDescription>
 				<CheckEmailActions>
 					<ResendButton onResend={handleResendVerification} />
@@ -163,11 +143,7 @@ const SignUpForm = ({ redirectTo, className, ...props }: SignUpFormProps) => {
 			<FieldGroup className="gap-4">
 				<Field data-invalid={Boolean(form.fieldErrors.name) || undefined}>
 					<FieldLabel htmlFor={form.fieldId("name")}>Name</FieldLabel>
-					<Input
-						autoComplete="name"
-						disabled={form.isPending}
-						{...form.getFieldProps("name")}
-					/>
+					<Input autoComplete="name" disabled={form.isPending} {...form.getFieldProps("name")} />
 					<FieldError {...form.getErrorProps("name")} />
 				</Field>
 				<Field data-invalid={Boolean(form.fieldErrors.email) || undefined}>

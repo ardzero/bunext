@@ -60,10 +60,7 @@ export const promoteAdmin = async <TSchema extends Record<string, unknown>>(
 		};
 	}
 
-	await db
-		.update(user)
-		.set({ role: "admin" })
-		.where(eq(user.id, existingUser.id));
+	await db.update(user).set({ role: "admin" }).where(eq(user.id, existingUser.id));
 
 	const unverifiedWarning = existingUser.emailVerified
 		? ""

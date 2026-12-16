@@ -15,12 +15,7 @@ import {
 	captureProviderAvatarAfterLink,
 	forgetProviderAvatarAfterUnlink,
 } from "./link-hooks";
-import {
-	canSendMail,
-	hasRealMailer,
-	renderActionEmail,
-	sendMail,
-} from "./mailer";
+import { canSendMail, hasRealMailer, renderActionEmail, sendMail } from "./mailer";
 import {
 	clearPendingEmailChange,
 	EMAIL_LINK_EXPIRES_IN,
@@ -69,11 +64,7 @@ const SIGN_IN_PATH = "/sign-in/email";
 // Browser-facing endpoints that return or refresh a user's provider tokens.
 // Nothing in the app calls them from the browser; server code still uses
 // `auth.api.getAccessToken`, which these paths don't affect.
-const DISABLED_TOKEN_PATHS = [
-	"/get-access-token",
-	"/refresh-token",
-	"/account-info",
-];
+const DISABLED_TOKEN_PATHS = ["/get-access-token", "/refresh-token", "/account-info"];
 
 // Better Auth only checks `sendResetPassword` when a reset is requested; the
 // endpoints that consume a token would still accept one issued earlier.
@@ -89,8 +80,7 @@ const assertPasswordResetEnabled = (path: string) => {
 
 // counts one email to `email` and returns whether it is within the quota
 const consumeEmailQuota = async (email: string) =>
-	!rateLimitEnabled ||
-	consumeRateLimit(emailRateLimitKey(email), EMAIL_RATE_LIMIT);
+	!rateLimitEnabled || consumeRateLimit(emailRateLimitKey(email), EMAIL_RATE_LIMIT);
 
 // caps mail per address across the mail-sending endpoints (see rate-limit.ts)
 const limitMailPerAddress = async (path: string, email: unknown) => {
@@ -99,8 +89,7 @@ const limitMailPerAddress = async (path: string, email: unknown) => {
 
 	if (await consumeEmailQuota(email)) return;
 	throw new APIError("TOO_MANY_REQUESTS", {
-		message:
-			"Too many emails were requested for this address. Try again later.",
+		message: "Too many emails were requested for this address. Try again later.",
 	});
 };
 
@@ -110,10 +99,7 @@ const throttleSignIn = async (ctx: GenericEndpointContext) => {
 	if (!rateLimitEnabled || ctx.path !== SIGN_IN_PATH) return;
 	if (typeof email !== "string" || !email) return;
 
-	const ip = getIP(
-		ctx.request ?? ctx.headers ?? new Headers(),
-		ctx.context.options,
-	);
+	const ip = getIP(ctx.request ?? ctx.headers ?? new Headers(), ctx.context.options);
 	const keys = signInRateLimitKeys(email, ip ?? "");
 	// without a resolvable IP every client would share the tight per-IP bucket,
 	// so only the per-address cap applies
@@ -141,10 +127,7 @@ const afterAuthRequest = createAuthMiddleware(async (ctx) => {
 });
 
 const socialProviders = Object.fromEntries(
-	enabledProviderConfigs.map(({ id, clientId, clientSecret }) => [
-		id,
-		{ clientId, clientSecret },
-	]),
+	enabledProviderConfigs.map(({ id, clientId, clientSecret }) => [id, { clientId, clientSecret }]),
 );
 
 const magicLinkPlugins = magicLinkEnabled
@@ -187,16 +170,10 @@ const sendResetPassword = async ({ user, url }: AuthEmail) => {
 const isRequestTo = (path: string, request?: Request) =>
 	Boolean(request && new URL(request.url).pathname.endsWith(path));
 
-const sendVerificationEmail = async (
-	{ user, url }: AuthEmail,
-	request?: Request,
-) => {
+const sendVerificationEmail = async ({ user, url }: AuthEmail, request?: Request) => {
 	// Sign-in resends verification to unverified accounts, outside the mail-quota
 	// hook. Over the quota the email is skipped; sign-in still answers normally.
-	if (
-		isRequestTo(SIGN_IN_PATH, request) &&
-		!(await consumeEmailQuota(user.email))
-	) {
+	if (isRequestTo(SIGN_IN_PATH, request) && !(await consumeEmailQuota(user.email))) {
 		return;
 	}
 	// sent to the new address; the email changes once the link is opened
@@ -231,9 +208,7 @@ export const auth = betterAuth({
 	// enforces a real secret everywhere else
 	secret:
 		env.BETTER_AUTH_SECRET ??
-		(isBuildPhase
-			? "build-phase-placeholder-secret-not-used-at-runtime"
-			: undefined),
+		(isBuildPhase ? "build-phase-placeholder-secret-not-used-at-runtime" : undefined),
 	trustedOrigins,
 	database: drizzleAdapter(db, { provider: "pg", schema }),
 	emailAndPassword: {

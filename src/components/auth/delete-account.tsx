@@ -54,10 +54,7 @@ const DeleteAccount = ({ hasPassword, ...props }: DeleteAccountProps) => {
 					return;
 				}
 				if (error) {
-					setNeedsSignIn(
-						error.code === "SESSION_EXPIRED" ||
-							error.code === "SESSION_NOT_FRESH",
-					);
+					setNeedsSignIn(error.code === "SESSION_EXPIRED" || error.code === "SESSION_NOT_FRESH");
 					form.setAuthError(error);
 					return;
 				}
@@ -94,12 +91,10 @@ const DeleteAccount = ({ hasPassword, ...props }: DeleteAccountProps) => {
 					}}
 				>
 					<AlertDialogHeader>
-						<AlertDialogTitle>
-							Delete your account permanently?
-						</AlertDialogTitle>
+						<AlertDialogTitle>Delete your account permanently?</AlertDialogTitle>
 						<AlertDialogDescription>
-							Your profile, connected accounts and sessions will be deleted. You
-							will be signed out on all devices. This cannot be undone.
+							Your profile, connected accounts and sessions will be deleted. You will be signed out
+							on all devices. This cannot be undone.
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<form
@@ -110,12 +105,8 @@ const DeleteAccount = ({ hasPassword, ...props }: DeleteAccountProps) => {
 						onSubmit={form.handleSubmit}
 					>
 						{hasPassword && (
-							<Field
-								data-invalid={Boolean(form.fieldErrors.password) || undefined}
-							>
-								<FieldLabel htmlFor={form.fieldId("password")}>
-									Current password
-								</FieldLabel>
+							<Field data-invalid={Boolean(form.fieldErrors.password) || undefined}>
+								<FieldLabel htmlFor={form.fieldId("password")}>Current password</FieldLabel>
 								<PasswordInput
 									autoComplete="current-password"
 									disabled={form.isPending}
@@ -124,12 +115,8 @@ const DeleteAccount = ({ hasPassword, ...props }: DeleteAccountProps) => {
 								<FieldError {...form.getErrorProps("password")} />
 							</Field>
 						)}
-						<Field
-							data-invalid={Boolean(form.fieldErrors.confirmation) || undefined}
-						>
-							<FieldLabel htmlFor={form.fieldId("confirmation")}>
-								Type DELETE to confirm
-							</FieldLabel>
+						<Field data-invalid={Boolean(form.fieldErrors.confirmation) || undefined}>
+							<FieldLabel htmlFor={form.fieldId("confirmation")}>Type DELETE to confirm</FieldLabel>
 							<Input
 								autoComplete="off"
 								spellCheck={false}
@@ -155,9 +142,7 @@ const DeleteAccount = ({ hasPassword, ...props }: DeleteAccountProps) => {
 						)}
 					</form>
 					<AlertDialogFooter>
-						<AlertDialogCancel disabled={form.isPending}>
-							Cancel
-						</AlertDialogCancel>
+						<AlertDialogCancel disabled={form.isPending}>Cancel</AlertDialogCancel>
 						<Button
 							variant="destructive"
 							type="submit"

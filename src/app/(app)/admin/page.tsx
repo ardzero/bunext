@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Badge } from "@/components/ui/badge";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth } from "@/lib/auth/auth";
 import { parseRoles } from "@/lib/auth/roles";
 import { requireRole } from "@/lib/auth/session";
@@ -36,9 +30,7 @@ const AdminPage = async () => {
 			<PageLink href="/dashboard">Back to dashboard</PageLink>
 			<div className="flex w-full flex-col gap-1">
 				<h1 className="text-2xl font-semibold tracking-tight">Admin</h1>
-				<p className="text-sm text-muted-foreground">
-					Read-only list of users.
-				</p>
+				<p className="text-sm text-muted-foreground">Read-only list of users.</p>
 			</div>
 			<Card className="w-full">
 				<CardHeader>
@@ -72,18 +64,13 @@ const AdminPage = async () => {
 									<td className="py-2 pr-4">
 										<span className="flex items-center gap-2">
 											{user.email}
-											{!user.emailVerified && (
-												<Badge variant="outline">Unverified</Badge>
-											)}
+											{!user.emailVerified && <Badge variant="outline">Unverified</Badge>}
 										</span>
 									</td>
 									<td className="py-2 pr-4">
 										<span className="flex gap-1">
 											{parseRoles(user.role).map((role) => (
-												<Badge
-													key={role}
-													variant={role === "admin" ? "default" : "secondary"}
-												>
+												<Badge key={role} variant={role === "admin" ? "default" : "secondary"}>
 													{role}
 												</Badge>
 											))}

@@ -10,9 +10,7 @@ describe.skipIf(!hasDatabase)("auth security config", () => {
 	test("implicit linking requires a verified local email", async () => {
 		const linking = (await loadAuth()).options.account?.accountLinking;
 		// left unset, so Better Auth's default (true) applies
-		expect(Object.keys(linking ?? {})).not.toContain(
-			"requireLocalEmailVerified",
-		);
+		expect(Object.keys(linking ?? {})).not.toContain("requireLocalEmailVerified");
 		expect(linking?.trustedProviders).toEqual([]);
 	});
 
@@ -20,11 +18,7 @@ describe.skipIf(!hasDatabase)("auth security config", () => {
 		const auth = await loadAuth();
 		expect(auth.options.account?.encryptOAuthTokens).toBe(true);
 
-		for (const path of [
-			"/get-access-token",
-			"/refresh-token",
-			"/account-info",
-		]) {
+		for (const path of ["/get-access-token", "/refresh-token", "/account-info"]) {
 			const response = await auth.handler(
 				new Request(`${auth.options.baseURL}/api/auth${path}`, {
 					method: path === "/account-info" ? "GET" : "POST",
@@ -37,8 +31,7 @@ describe.skipIf(!hasDatabase)("auth security config", () => {
 	test("admins can list and ban users but not impersonate or change roles", async () => {
 		const { userHasPermission } = (await loadAuth()).api;
 		const canAdmin = async (permissions: Record<string, string[]>) =>
-			(await userHasPermission({ body: { role: "admin", permissions } }))
-				.success;
+			(await userHasPermission({ body: { role: "admin", permissions } })).success;
 
 		expect(await canAdmin({ user: ["list", "get", "ban"] })).toBe(true);
 		expect(await canAdmin({ session: ["list", "revoke"] })).toBe(true);
@@ -91,9 +84,7 @@ describe("renderActionEmail", () => {
 
 		expect(html).not.toContain("<script>");
 		expect(html).toContain("a &amp; b");
-		expect(html).toContain(
-			'href="https://example.com/?a=1&amp;b=&quot;2&quot;"',
-		);
+		expect(html).toContain('href="https://example.com/?a=1&amp;b=&quot;2&quot;"');
 	});
 });
 

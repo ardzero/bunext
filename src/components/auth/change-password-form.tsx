@@ -41,8 +41,7 @@ type ChangePasswordFormProps = React.ComponentProps<typeof SettingsGroup>;
 // Password row with the change form behind an Edit button.
 const ChangePasswordForm = (props: ChangePasswordFormProps) => {
 	const refreshSettings = useRefreshAccountSettings();
-	const { isEditing, startEditing, stopEditing, editButtonRef } =
-		useInlineEdit();
+	const { isEditing, startEditing, stopEditing, editButtonRef } = useInlineEdit();
 
 	const form = useAuthForm({
 		schema: changePasswordSchema,
@@ -54,11 +53,7 @@ const ChangePasswordForm = (props: ChangePasswordFormProps) => {
 			});
 
 			if (error?.code === "INVALID_PASSWORD") {
-				form.setFieldError(
-					"currentPassword",
-					getAuthErrorMessage(error),
-					formElement,
-				);
+				form.setFieldError("currentPassword", getAuthErrorMessage(error), formElement);
 				return;
 			}
 			if (error) {
@@ -81,10 +76,7 @@ const ChangePasswordForm = (props: ChangePasswordFormProps) => {
 
 	return (
 		<SettingsGroup data-slot="change-password-form" {...props}>
-			<SettingsRow
-				label="Password"
-				description="Changing it signs you out of other devices."
-			>
+			<SettingsRow label="Password" description="Changing it signs you out of other devices.">
 				{!isEditing && (
 					<>
 						<span aria-hidden="true" className="text-sm tracking-widest">
@@ -110,16 +102,11 @@ const ChangePasswordForm = (props: ChangePasswordFormProps) => {
 					onSubmit={form.handleSubmit}
 				>
 					<FieldGroup className="gap-4">
-						<Field
-							data-invalid={
-								Boolean(form.fieldErrors.currentPassword) || undefined
-							}
-						>
-							<FieldLabel htmlFor={form.fieldId("currentPassword")}>
-								Current password
-							</FieldLabel>
+						<Field data-invalid={Boolean(form.fieldErrors.currentPassword) || undefined}>
+							<FieldLabel htmlFor={form.fieldId("currentPassword")}>Current password</FieldLabel>
 							<PasswordInput
 								autoComplete="current-password"
+								// oxlint-disable-next-line jsx-a11y/no-autofocus
 								autoFocus
 								disabled={form.isPending}
 								{...form.getFieldProps("currentPassword")}
@@ -127,12 +114,8 @@ const ChangePasswordForm = (props: ChangePasswordFormProps) => {
 							<FieldError {...form.getErrorProps("currentPassword")} />
 						</Field>
 						<FieldSeparator />
-						<Field
-							data-invalid={Boolean(form.fieldErrors.newPassword) || undefined}
-						>
-							<FieldLabel htmlFor={form.fieldId("newPassword")}>
-								New password
-							</FieldLabel>
+						<Field data-invalid={Boolean(form.fieldErrors.newPassword) || undefined}>
+							<FieldLabel htmlFor={form.fieldId("newPassword")}>New password</FieldLabel>
 							<PasswordInput
 								autoComplete="new-password"
 								disabled={form.isPending}
@@ -141,16 +124,10 @@ const ChangePasswordForm = (props: ChangePasswordFormProps) => {
 							{form.fieldErrors.newPassword ? (
 								<FieldError {...form.getErrorProps("newPassword")} />
 							) : (
-								<FieldDescription>
-									At least {PASSWORD_MIN_LENGTH} characters.
-								</FieldDescription>
+								<FieldDescription>At least {PASSWORD_MIN_LENGTH} characters.</FieldDescription>
 							)}
 						</Field>
-						<Field
-							data-invalid={
-								Boolean(form.fieldErrors.confirmPassword) || undefined
-							}
-						>
+						<Field data-invalid={Boolean(form.fieldErrors.confirmPassword) || undefined}>
 							<FieldLabel htmlFor={form.fieldId("confirmPassword")}>
 								Confirm new password
 							</FieldLabel>
@@ -164,12 +141,7 @@ const ChangePasswordForm = (props: ChangePasswordFormProps) => {
 					</FieldGroup>
 					<AuthError>{form.formError}</AuthError>
 					<div className="flex justify-end gap-2">
-						<Button
-							type="button"
-							variant="ghost"
-							disabled={form.isPending}
-							onClick={handleCancel}
-						>
+						<Button type="button" variant="ghost" disabled={form.isPending} onClick={handleCancel}>
 							Cancel
 						</Button>
 						<Button type="submit" disabled={form.isPending}>
@@ -200,8 +172,7 @@ const SetPasswordForm = (props: SetPasswordFormProps) => {
 	const refreshSettings = useRefreshAccountSettings();
 	// where the user comes back to after signing in again
 	const pathname = usePathname();
-	const { isEditing, startEditing, stopEditing, editButtonRef } =
-		useInlineEdit();
+	const { isEditing, startEditing, stopEditing, editButtonRef } = useInlineEdit();
 	// the session is too old to add a password; signing in again makes a fresh one
 	const [needsSignIn, setNeedsSignIn] = useState(false);
 
@@ -261,14 +232,11 @@ const SetPasswordForm = (props: SetPasswordFormProps) => {
 					onSubmit={form.handleSubmit}
 				>
 					<FieldGroup className="gap-4">
-						<Field
-							data-invalid={Boolean(form.fieldErrors.newPassword) || undefined}
-						>
-							<FieldLabel htmlFor={form.fieldId("newPassword")}>
-								New password
-							</FieldLabel>
+						<Field data-invalid={Boolean(form.fieldErrors.newPassword) || undefined}>
+							<FieldLabel htmlFor={form.fieldId("newPassword")}>New password</FieldLabel>
 							<PasswordInput
 								autoComplete="new-password"
+								// oxlint-disable-next-line jsx-a11y/no-autofocus
 								autoFocus
 								disabled={form.isPending}
 								{...form.getFieldProps("newPassword")}
@@ -276,19 +244,11 @@ const SetPasswordForm = (props: SetPasswordFormProps) => {
 							{form.fieldErrors.newPassword ? (
 								<FieldError {...form.getErrorProps("newPassword")} />
 							) : (
-								<FieldDescription>
-									At least {PASSWORD_MIN_LENGTH} characters.
-								</FieldDescription>
+								<FieldDescription>At least {PASSWORD_MIN_LENGTH} characters.</FieldDescription>
 							)}
 						</Field>
-						<Field
-							data-invalid={
-								Boolean(form.fieldErrors.confirmPassword) || undefined
-							}
-						>
-							<FieldLabel htmlFor={form.fieldId("confirmPassword")}>
-								Confirm password
-							</FieldLabel>
+						<Field data-invalid={Boolean(form.fieldErrors.confirmPassword) || undefined}>
+							<FieldLabel htmlFor={form.fieldId("confirmPassword")}>Confirm password</FieldLabel>
 							<PasswordInput
 								autoComplete="new-password"
 								disabled={form.isPending}
@@ -315,12 +275,7 @@ const SetPasswordForm = (props: SetPasswordFormProps) => {
 						</AuthError>
 					)}
 					<div className="flex justify-end gap-2">
-						<Button
-							type="button"
-							variant="ghost"
-							disabled={form.isPending}
-							onClick={handleCancel}
-						>
+						<Button type="button" variant="ghost" disabled={form.isPending} onClick={handleCancel}>
 							Cancel
 						</Button>
 						<Button type="submit" disabled={form.isPending}>

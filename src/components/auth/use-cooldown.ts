@@ -10,10 +10,7 @@ export const useCooldown = (seconds: number) => {
 
 	useEffect(() => {
 		if (!isCoolingDown) return;
-		const interval = setInterval(
-			() => setSecondsLeft((left) => Math.max(left - 1, 0)),
-			1000,
-		);
+		const interval = setInterval(() => setSecondsLeft((left) => Math.max(left - 1, 0)), 1000);
 		return () => clearInterval(interval);
 	}, [isCoolingDown]);
 

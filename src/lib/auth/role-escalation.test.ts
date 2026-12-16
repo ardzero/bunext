@@ -38,16 +38,12 @@ const findRoles = async (email: string) => {
 describe.skipIf(!hasDatabase)("role escalation", () => {
 	afterAll(async () => {
 		const { db, user } = await loadDeps();
-		await db
-			.delete(user)
-			.where(inArray(user.email, [escalationEmail, plainEmail]));
+		await db.delete(user).where(inArray(user.email, [escalationEmail, plainEmail]));
 	});
 
 	test("a sign-up request carrying role: admin never creates an admin", async () => {
 		const { auth } = await loadDeps();
-		const response = await auth.handler(
-			signUpRequest({ email: escalationEmail, role: "admin" }),
-		);
+		const response = await auth.handler(signUpRequest({ email: escalationEmail, role: "admin" }));
 
 		// the admin plugin marks `role` as `input: false` and rejects the request
 		expect(response.status).toBe(400);

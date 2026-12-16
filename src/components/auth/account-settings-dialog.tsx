@@ -46,9 +46,7 @@ const AccountSettingsDialog = () => {
 	// opened from the URL, not a DialogTrigger, so Radix has nowhere to return
 	// focus on close; send it back to the account menu that opens settings
 	const handleCloseAutoFocus = (event: Event) => {
-		const accountMenu = document.querySelector<HTMLElement>(
-			"[data-account-menu-trigger]",
-		);
+		const accountMenu = document.querySelector<HTMLElement>("[data-account-menu-trigger]");
 		if (!accountMenu) return;
 		event.preventDefault();
 		accountMenu.focus();
@@ -67,10 +65,7 @@ const AccountSettingsDialog = () => {
 						Manage your profile, sign-in methods and devices.
 					</DialogDescription>
 					{shownSection && (
-						<AccountSettingsShell
-							activeSection={shownSection}
-							className="min-h-0 flex-1"
-						/>
+						<AccountSettingsShell activeSection={shownSection} className="min-h-0 flex-1" />
 					)}
 					<DialogClose asChild>
 						<Button

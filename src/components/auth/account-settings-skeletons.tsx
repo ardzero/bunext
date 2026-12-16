@@ -39,10 +39,7 @@ const ListSkeleton = ({ count, isRound = false }: ListSkeletonProps) => (
 	<div className="flex flex-col gap-4">
 		{Array.from({ length: count }, (_, index) => (
 			<div key={index} className="flex items-center gap-3">
-				<Skeleton
-					data-round={isRound}
-					className="size-9 shrink-0 data-[round=true]:rounded-full"
-				/>
+				<Skeleton data-round={isRound} className="size-9 shrink-0 data-[round=true]:rounded-full" />
 				<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 					<Skeleton className="h-3.5 w-28" />
 					<Skeleton className="h-3 w-44" />

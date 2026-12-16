@@ -5,12 +5,7 @@ import { CircleCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
@@ -40,10 +35,7 @@ type VerifyEmailStatusProps = React.ComponentProps<"div"> & {
 
 const resendSchema = z.object({ email: emailSchema });
 
-type ResendVerificationFormProps = Omit<
-	React.ComponentProps<"form">,
-	"onSubmit"
-> & {
+type ResendVerificationFormProps = Omit<React.ComponentProps<"form">, "onSubmit"> & {
 	redirectTo: string;
 };
 
@@ -135,10 +127,7 @@ const VerifyEmailStatus = ({
 				data-slot="verify-email-status"
 				data-status={status}
 				role="status"
-				className={cn(
-					"flex flex-col items-center gap-3 text-center",
-					className,
-				)}
+				className={cn("flex flex-col items-center gap-3 text-center", className)}
 				{...props}
 			>
 				<CircleCheckIcon aria-hidden="true" className="size-10 text-primary" />

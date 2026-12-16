@@ -17,12 +17,7 @@ export const parseRoles = (value: string | null | undefined): Role[] =>
 		.map((role) => role.trim())
 		.filter(isRole);
 
-export const hasRole = (
-	value: string | null | undefined,
-	allowed: Role | readonly Role[],
-) => {
-	const allowedRoles: readonly Role[] = Array.isArray(allowed)
-		? allowed
-		: [allowed as Role];
+export const hasRole = (value: string | null | undefined, allowed: Role | readonly Role[]) => {
+	const allowedRoles: readonly Role[] = Array.isArray(allowed) ? allowed : [allowed as Role];
 	return parseRoles(value).some((role) => allowedRoles.includes(role));
 };

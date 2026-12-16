@@ -206,8 +206,8 @@ builds keep Sharp for the Next.js image optimizer.
 - [Shadcn](https://ui.shadcn.com/) components
 - Tailwind CSS animations using [tailwindcss-motion](https://docs.rombo.co/tailwind)
 - [Motion react](https://motion.dev/docs/react) (animation lib)
-- [Prettier](https://prettier.io/) for formating with [tailwind plugin](https://github.com/tailwindlabs/prettier-plugin-tailwindcss) configure
-- [Eslint](https://eslint.org/) for linting with prettier plugin
+- [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting with built-in Tailwind CSS class sorting
+- [Oxlint](https://oxc.rs/docs/guide/usage/linter) for linting
 
 ## Config
 

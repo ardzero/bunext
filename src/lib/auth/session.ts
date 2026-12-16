@@ -8,9 +8,7 @@ import { hasRole, type Role } from "./roles";
 
 // One session read per request. Served from the session cookie cache while it
 // is valid (5 minutes, see auth.ts), otherwise from the database.
-export const getSession = cache(async () =>
-	auth.api.getSession({ headers: await headers() }),
-);
+export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
 
 const getCurrentPath = async () => (await headers()).get(PATHNAME_HEADER);
 

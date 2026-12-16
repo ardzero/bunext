@@ -4,6 +4,7 @@ export const DEFAULT_REDIRECT = "/dashboard";
 const PARSE_ORIGIN = "http://safe-redirect.invalid";
 
 // control characters (incl. tab/newline, which URL parsers silently strip)
+// oxlint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\u0000-\u001F\u007F-\u009F]/;
 
 const decodeFully = (value: string) => {

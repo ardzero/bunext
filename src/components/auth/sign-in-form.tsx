@@ -5,12 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import {
-	Field,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
@@ -84,16 +79,12 @@ const SignInForm = ({
 			<CheckEmail data-slot="sign-in-form" className={className}>
 				<CheckEmailTitle>Verify your email</CheckEmailTitle>
 				<CheckEmailDescription>
-					We sent a verification link to <strong>{unverifiedEmail}</strong>.
-					Open it to finish signing in.
+					We sent a verification link to <strong>{unverifiedEmail}</strong>. Open it to finish
+					signing in.
 				</CheckEmailDescription>
 				<CheckEmailActions>
 					<ResendButton onResend={handleResendVerification} />
-					<Button
-						type="button"
-						variant="ghost"
-						onClick={handleUseAnotherAccount}
-					>
+					<Button type="button" variant="ghost" onClick={handleUseAnotherAccount}>
 						Use another account
 					</Button>
 				</CheckEmailActions>

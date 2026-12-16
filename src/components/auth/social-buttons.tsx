@@ -20,10 +20,7 @@ const DiscordIcon = (props: IconProps) => (
 	</svg>
 );
 
-export const PROVIDER_ICONS: Record<
-	ProviderId,
-	(props: IconProps) => React.ReactNode
-> = {
+export const PROVIDER_ICONS: Record<ProviderId, (props: IconProps) => React.ReactNode> = {
 	google: (props) => <Icons.google {...props} />,
 	discord: DiscordIcon,
 };
@@ -33,9 +30,7 @@ type SocialButtonsContextValue = {
 	setPendingProvider: (provider: ProviderId | null) => void;
 };
 
-const SocialButtonsContext = createContext<SocialButtonsContextValue | null>(
-	null,
-);
+const SocialButtonsContext = createContext<SocialButtonsContextValue | null>(null);
 
 type SocialButtonsProps = React.ComponentProps<"div"> & {
 	providers: SocialProvider[];
@@ -54,18 +49,12 @@ const SocialButtons = ({
 	children,
 	...props
 }: SocialButtonsProps) => {
-	const [pendingProvider, setPendingProvider] = useState<ProviderId | null>(
-		null,
-	);
+	const [pendingProvider, setPendingProvider] = useState<ProviderId | null>(null);
 	if (providers.length === 0) return null;
 
 	return (
 		<SocialButtonsContext value={{ pendingProvider, setPendingProvider }}>
-			<div
-				data-slot="social-buttons"
-				className={cn("flex flex-col gap-2", className)}
-				{...props}
-			>
+			<div data-slot="social-buttons" className={cn("flex flex-col gap-2", className)} {...props}>
 				{providers.map((provider) => (
 					<SocialButton
 						key={provider.id}
@@ -80,10 +69,7 @@ const SocialButtons = ({
 	);
 };
 
-type SocialButtonProps = Omit<
-	React.ComponentProps<typeof Button>,
-	"onClick"
-> & {
+type SocialButtonProps = Omit<React.ComponentProps<typeof Button>, "onClick"> & {
 	provider: SocialProvider;
 	redirectTo: string;
 	errorRedirectTo?: string;

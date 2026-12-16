@@ -1,13 +1,6 @@
 // Domain tables go here. Auth tables live in ./auth.ts and are generated
 // by `bun run auth:generate`; never edit those by hand.
-import {
-	bigint,
-	integer,
-	pgTable,
-	text,
-	timestamp,
-	unique,
-} from "drizzle-orm/pg-core";
+import { bigint, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 
 // The latest profile picture each connected provider reported. Better Auth only
@@ -25,9 +18,7 @@ export const providerAvatar = pgTable(
 		imageUrl: text("image_url").notNull(),
 		updatedAt: timestamp("updated_at").defaultNow().notNull(),
 	},
-	(table) => [
-		unique("provider_avatar_user_provider").on(table.userId, table.providerId),
-	],
+	(table) => [unique("provider_avatar_user_provider").on(table.userId, table.providerId)],
 );
 
 // Counters for the limits in src/lib/auth/rate-limit.ts: mail sent per address

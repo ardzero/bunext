@@ -6,13 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import {
-	Field,
-	FieldDescription,
-	FieldError,
-	FieldGroup,
-	FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/utils/spinner";
 import { authClient } from "@/lib/auth/auth-client";
 import { cn } from "@/lib/utils";
@@ -55,12 +49,7 @@ const ResetLinkInvalid = ({ code, className, ...props }: InvalidLinkProps) => (
 	</div>
 );
 
-const ResetPasswordForm = ({
-	token,
-	error,
-	className,
-	...props
-}: ResetPasswordFormProps) => {
+const ResetPasswordForm = ({ token, error, className, ...props }: ResetPasswordFormProps) => {
 	const router = useRouter();
 	const [tokenError, setTokenError] = useState<string | null>(null);
 
@@ -87,8 +76,7 @@ const ResetPasswordForm = ({
 	});
 
 	const invalidCode = tokenError ?? error ?? (token ? null : "INVALID_TOKEN");
-	if (invalidCode)
-		return <ResetLinkInvalid code={invalidCode} className={className} />;
+	if (invalidCode) return <ResetLinkInvalid code={invalidCode} className={className} />;
 
 	return (
 		<form
@@ -100,28 +88,18 @@ const ResetPasswordForm = ({
 			{...props}
 		>
 			<FieldGroup className="gap-4">
-				<Field
-					data-invalid={Boolean(form.fieldErrors.newPassword) || undefined}
-				>
-					<FieldLabel htmlFor={form.fieldId("newPassword")}>
-						New password
-					</FieldLabel>
+				<Field data-invalid={Boolean(form.fieldErrors.newPassword) || undefined}>
+					<FieldLabel htmlFor={form.fieldId("newPassword")}>New password</FieldLabel>
 					<PasswordInput
 						autoComplete="new-password"
 						disabled={form.isPending}
 						{...form.getFieldProps("newPassword")}
 					/>
-					<FieldDescription>
-						At least {PASSWORD_MIN_LENGTH} characters.
-					</FieldDescription>
+					<FieldDescription>At least {PASSWORD_MIN_LENGTH} characters.</FieldDescription>
 					<FieldError {...form.getErrorProps("newPassword")} />
 				</Field>
-				<Field
-					data-invalid={Boolean(form.fieldErrors.confirmPassword) || undefined}
-				>
-					<FieldLabel htmlFor={form.fieldId("confirmPassword")}>
-						Confirm password
-					</FieldLabel>
+				<Field data-invalid={Boolean(form.fieldErrors.confirmPassword) || undefined}>
+					<FieldLabel htmlFor={form.fieldId("confirmPassword")}>Confirm password</FieldLabel>
 					<PasswordInput
 						autoComplete="new-password"
 						disabled={form.isPending}

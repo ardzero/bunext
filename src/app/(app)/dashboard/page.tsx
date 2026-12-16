@@ -29,9 +29,7 @@ const DashboardPage = async () => {
 			<Card className="w-full">
 				<CardHeader>
 					<CardTitle>Session</CardTitle>
-					<CardDescription>
-						Read on the server with requireSession().
-					</CardDescription>
+					<CardDescription>Read on the server with requireSession().</CardDescription>
 					<CardAction>
 						<UserButton />
 					</CardAction>

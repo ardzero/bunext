@@ -2,10 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import {
-	refreshProviderAvatar,
-	selectProviderAvatar,
-} from "@/actions/provider-avatar";
+import { refreshProviderAvatar, selectProviderAvatar } from "@/actions/provider-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/utils/spinner";
@@ -26,26 +23,17 @@ type ProfilePictureProps = React.ComponentProps<typeof SettingsGroup> & {
 
 type PendingAction = { providerId: ProviderId; kind: "select" | "refresh" };
 
-const ProfilePicture = ({
-	user,
-	providers,
-	avatars,
-	...props
-}: ProfilePictureProps) => {
+const ProfilePicture = ({ user, providers, avatars, ...props }: ProfilePictureProps) => {
 	const refreshSettings = useRefreshAccountSettings();
 	const [isPending, startTransition] = useTransition();
 	const [pending, setPending] = useState<PendingAction | null>(null);
 
 	if (providers.length === 0) return null;
 
-	const handleAction = (
-		provider: SocialProvider,
-		kind: PendingAction["kind"],
-	) =>
+	const handleAction = (provider: SocialProvider, kind: PendingAction["kind"]) =>
 		startTransition(async () => {
 			setPending({ providerId: provider.id, kind });
-			const action =
-				kind === "select" ? selectProviderAvatar : refreshProviderAvatar;
+			const action = kind === "select" ? selectProviderAvatar : refreshProviderAvatar;
 			const { error } = await action(provider.id)
 				.catch(() => ({ error: "Something went wrong. Try again." }))
 				.finally(() => setPending(null));
@@ -69,9 +57,7 @@ const ProfilePicture = ({
 			/>
 			<ul className="flex flex-col gap-4">
 				{providers.map((provider) => {
-					const imageUrl = avatars.find(
-						(avatar) => avatar.providerId === provider.id,
-					)?.imageUrl;
+					const imageUrl = avatars.find((avatar) => avatar.providerId === provider.id)?.imageUrl;
 					const isInUse = Boolean(imageUrl) && imageUrl === user.image;
 					const isRowPending = pending?.providerId === provider.id;
 					const actionLabel = imageUrl ? "Refresh" : "Fetch";
@@ -96,9 +82,7 @@ const ProfilePicture = ({
 									{isInUse && <Badge variant="secondary">In use</Badge>}
 								</div>
 								{!imageUrl && (
-									<span className="text-xs text-muted-foreground">
-										No picture saved yet.
-									</span>
+									<span className="text-xs text-muted-foreground">No picture saved yet.</span>
 								)}
 							</div>
 							<div className="flex gap-2">
@@ -108,9 +92,7 @@ const ProfilePicture = ({
 										variant="outline"
 										size="sm"
 										aria-label={`Use ${provider.label} picture`}
-										aria-busy={
-											(isRowPending && pending?.kind === "select") || undefined
-										}
+										aria-busy={(isRowPending && pending?.kind === "select") || undefined}
 										disabled={isPending}
 										onClick={() => handleAction(provider, "select")}
 									>
@@ -123,9 +105,7 @@ const ProfilePicture = ({
 									variant="ghost"
 									size="sm"
 									aria-label={`${actionLabel} ${provider.label} picture`}
-									aria-busy={
-										(isRowPending && pending?.kind === "refresh") || undefined
-									}
+									aria-busy={(isRowPending && pending?.kind === "refresh") || undefined}
 									disabled={isPending}
 									onClick={() => handleAction(provider, "refresh")}
 								>

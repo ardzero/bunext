@@ -1,0 +1,30 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "react", "nextjs", "jsx-a11y"],
+	"categories": {
+		"correctness": "error"
+	},
+	"rules": {
+		"react/react-in-jsx-scope": "off",
+		"nextjs/no-img-element": "off",
+		"jsx-a11y/prefer-tag-over-role": "off",
+		"prefer-const": "warn"
+	},
+	"overrides": [
+		{
+			"files": ["src/components/ui/*.tsx"],
+			"rules": {
+				"jsx-a11y/click-events-have-key-events": "off",
+				"jsx-a11y/no-noninteractive-element-interactions": "off"
+			}
+		}
+	],
+	"ignorePatterns": [
+		".next/**",
+		"out/**",
+		"build/**",
+		"packages/*/dist/**",
+		"next-env.d.ts",
+		".temp/**"
+	]
+}

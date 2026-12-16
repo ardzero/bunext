@@ -66,11 +66,7 @@ export const useAuthForm = <TSchema extends z.ZodType<FormValues>>({
 	};
 
 	// show a server error on one field, e.g. "email already in use"
-	const setFieldError = (
-		name: string,
-		message: string,
-		form?: HTMLFormElement,
-	) => {
+	const setFieldError = (name: string, message: string, form?: HTMLFormElement) => {
 		setFieldErrors((current) => ({ ...current, [name]: message }));
 		if (form) focusFirstInvalid(form, [name]);
 	};

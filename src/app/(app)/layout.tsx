@@ -8,9 +8,7 @@ const AppLayout = async ({ children }: { children: React.ReactNode }) => {
 
 	return (
 		<div className="flex min-h-svh w-full flex-col items-center justify-center px-4 py-10">
-			<div className="flex w-full max-w-3xl flex-col items-center gap-6">
-				{children}
-			</div>
+			<div className="flex w-full max-w-3xl flex-col items-center gap-6">{children}</div>
 		</div>
 	);
 };

@@ -9,10 +9,7 @@ import { cn } from "@/lib/utils";
 const ArrowIcon = ({ className }: { className?: string }) => {
 	return (
 		<div
-			className={cn(
-				"group flex size-full cursor-pointer items-center justify-center",
-				className,
-			)}
+			className={cn("group flex size-full cursor-pointer items-center justify-center", className)}
 		>
 			<div className="relative grid cursor-pointer items-center justify-center">
 				<ChevronRight className="transition-all duration-500 ease-out group-hover:translate-x-0.5" />
@@ -27,11 +24,17 @@ const MenuIcon = ({ className }: { className?: string }) => {
 
 	return (
 		<div
+			role="button"
+			tabIndex={0}
+			aria-label="Toggle menu"
 			onClick={() => setToggle((x) => !x)}
-			className={cn(
-				"group flex size-full cursor-pointer items-center justify-center",
-				className,
-			)}
+			onKeyDown={(e) => {
+				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
+					setToggle((x) => !x);
+				}
+			}}
+			className={cn("group flex size-full cursor-pointer items-center justify-center", className)}
 		>
 			<div className="relative grid size-4 cursor-pointer items-center justify-center">
 				<motion.div
@@ -57,11 +60,17 @@ const VolumeIcon = ({ className }: { className?: string }) => {
 
 	return (
 		<div
+			role="button"
+			tabIndex={0}
+			aria-label="Toggle mute"
 			onClick={() => setIsMuted((x) => !x)}
-			className={cn(
-				"group flex size-full cursor-pointer items-center justify-center",
-				className,
-			)}
+			onKeyDown={(e) => {
+				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
+					setIsMuted((x) => !x);
+				}
+			}}
+			className={cn("group flex size-full cursor-pointer items-center justify-center", className)}
 		>
 			<motion.div
 				initial={false}
@@ -70,11 +79,7 @@ const VolumeIcon = ({ className }: { className?: string }) => {
 					rotate: isMuted ? [0, -15, 5, -2, 0] : "none",
 				}}
 			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					className={cn("", className)}
-				>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className={cn("", className)}>
 					<path
 						fill="currentColor"
 						stroke="none"

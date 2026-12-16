@@ -1,83 +1,82 @@
-import type { LucideIcon } from 'lucide-react'
-import type * as React from 'react'
-import type { Metadata } from 'next'
+import type { LucideIcon } from "lucide-react";
+import type * as React from "react";
+import type { Metadata } from "next";
 
 export type Theme = "light" | "dark" | "system";
 
 export type TLink = {
-    label: string
-    href: string
-    Icon?: LucideIcon | React.ComponentType<React.HTMLAttributes<SVGElement>>
-    external?: boolean
-}
+	label: string;
+	href: string;
+	Icon?: LucideIcon | React.ComponentType<React.HTMLAttributes<SVGElement>>;
+	external?: boolean;
+};
 
 export type Author = {
-    name: string
-    url: string
-}
+	name: string;
+	url: string;
+};
 export type TImage = {
-    src: string
-    alt: string
-    width?: number
-    height?: number
-}
+	src: string;
+	alt: string;
+	width?: number;
+	height?: number;
+};
 // nav data
 export type TnavData = {
-    logo?: TImage
-    showTitle: boolean
-    title: string
-    links: TLink[]
-    iconButtons: TLink[]
-}
+	logo?: TImage;
+	showTitle: boolean;
+	title: string;
+	links: TLink[];
+	iconButtons: TLink[];
+};
 type TSimpleFooterText = {
-    pretext: string
-    label: string
-    url: string
-}
+	pretext: string;
+	label: string;
+	url: string;
+};
 export type TSimpleFooterData = {
-    texts: TSimpleFooterText[]
-    socialLinks: TLink[]
-}
+	texts: TSimpleFooterText[];
+	socialLinks: TLink[];
+};
 
 export type MetadataColor = {
-    light: string
-    dark: string
-}
+	light: string;
+	dark: string;
+};
 // site data types
 export type TSiteData = {
-    name: string
-    shortName: string
-    publisher: string
-    baseUrl: string
-    description: string
-    ogImage: TImage
-    metadata_color: MetadataColor
-    author: Author
-    keywords: string[]
-    robotsDefault: { index: boolean; follow: boolean }
-}
+	name: string;
+	shortName: string;
+	publisher: string;
+	baseUrl: string;
+	description: string;
+	ogImage: TImage;
+	metadata_color: MetadataColor;
+	author: Author;
+	keywords: string[];
+	robotsDefault: { index: boolean; follow: boolean };
+};
 export type TtwitterMetaData = {
-    card: 'summary_large_image' | 'summary' | 'app' | 'player'
-    title: string;
-    description: string;
-    image: string;
-    creator: string;
-}
+	card: "summary_large_image" | "summary" | "app" | "player";
+	title: string;
+	description: string;
+	image: string;
+	creator: string;
+};
 
-export type TMetadataIcons = NonNullable<Metadata['icons']>
+export type TMetadataIcons = NonNullable<Metadata["icons"]>;
 
 // not used yet
 export type ApplicationContextProps = {
-    type?: string;
-    name: string;
-    aggregateRating: {
-        ratingValue: string;
-        reviewCount: string;
-    };
-    offers: {
-        priceCurrency: string;
-        price: string;
-        priceValidUntil: string;
-    };
+	type?: string;
+	name: string;
+	aggregateRating: {
+		ratingValue: string;
+		reviewCount: string;
+	};
+	offers: {
+		priceCurrency: string;
+		price: string;
+		priceValidUntil: string;
+	};
 };
-

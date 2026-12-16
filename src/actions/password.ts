@@ -16,9 +16,7 @@ const SET_PASSWORD_RATE_LIMIT: RateLimitRule = { window: 60 * 15, max: 5 };
 
 // Add a password to an account that signs in with a provider or an email link.
 // Better Auth only exposes setPassword on the server.
-export const setPassword = async (
-	newPassword: string,
-): Promise<SetPasswordResult> => {
+export const setPassword = async (newPassword: string): Promise<SetPasswordResult> => {
 	const { user, session } = await requireSession();
 	// server actions can be called directly with any value
 	if (!passwordSchema.safeParse(newPassword).success) {
@@ -29,10 +27,7 @@ export const setPassword = async (
 		return { error: "SESSION_NOT_FRESH" };
 	}
 
-	const isWithinLimit = await consumeRateLimit(
-		`set-password:${user.id}`,
-		SET_PASSWORD_RATE_LIMIT,
-	);
+	const isWithinLimit = await consumeRateLimit(`set-password:${user.id}`, SET_PASSWORD_RATE_LIMIT);
 	if (!isWithinLimit) return { error: "TOO_MANY_REQUESTS" };
 
 	const requestHeaders = await headers();

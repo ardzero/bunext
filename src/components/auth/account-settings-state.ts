@@ -47,8 +47,7 @@ const settingsParams = {
 export const useAccountSettings = () => {
 	const [{ settings, error }, setParams] = useQueryStates(settingsParams);
 
-	const openSettings = (section: AccountSection = "profile") =>
-		setParams({ settings: section });
+	const openSettings = (section: AccountSection = "profile") => setParams({ settings: section });
 	const closeSettings = () => setParams({ settings: null, error: null });
 
 	return {
@@ -72,10 +71,7 @@ export const useRefreshAccountSettings = () => {
 	const queryClient = useQueryClient();
 	const router = useRouter();
 
-	return (
-		changed: SettingsData[],
-		{ refreshPage = false }: { refreshPage?: boolean } = {},
-	) => {
+	return (changed: SettingsData[], { refreshPage = false }: { refreshPage?: boolean } = {}) => {
 		for (const data of changed) {
 			void queryClient.invalidateQueries({
 				queryKey: [...ACCOUNT_SETTINGS_KEY, data],

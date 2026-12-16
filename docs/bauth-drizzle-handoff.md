@@ -25,25 +25,25 @@ The base must stay small and product-neutral. If something is not listed in sect
 
 ## 3. Decisions (all final)
 
-| Topic | Decision |
-|---|---|
-| Auth library | Better Auth, latest stable release (no beta), pinned to an exact version |
-| ORM | Drizzle ORM + drizzle-kit, pinned exact |
-| Database | Postgres only. Neon is the documented default, not a dependency |
-| Driver | `postgres` (postgres.js) with `prepare: false`, in one file. No driver switch |
-| Roles | Better Auth admin plugin, roles `user` (default) and `admin`, defined in `roles.ts` |
-| Account linking | On. A signed-in user can link Google or Discord; automatic linking only when the provider reports a verified email |
-| Email verification | Required only when a real mailer is configured. Production needs one unless `ALLOW_NO_MAILER=true`; then sign-up works unverified and password reset is off |
-| Magic link | Better Auth magic-link plugin, offered on the sign-in page as an alternative to the password. Available in development (console mailer) and in production only when a real mailer is configured; otherwise the option is not rendered. An unknown email creates an account, as with social sign-in |
-| Mail | `mailer.ts` interface, console mailer for dev, Resend adapter enabled by `RESEND_API_KEY` |
-| Route protection | `proxy.ts` does a cookie-presence check only. Real checks happen in server code through `requireSession()` and `requireRole()` |
-| Providers | One env-gated list in `providers.ts`, shared by server config and UI |
-| Base URL | `BETTER_AUTH_URL`, required in production; on Vercel falls back to `VERCEL_PROJECT_PRODUCTION_URL` (production) or `VERCEL_BRANCH_URL` / `VERCEL_URL` (previews), which are also trusted origins |
-| Rate limiting | Stored in the database |
-| CLI flag | Keep `--better-auth-drizzle`. `-y` keeps the base template |
-| Tests | `bun run test` |
-| Auth UI | Built on the existing shadcn primitives in `src/components/ui`. Behavior follows Clerk's prebuilt components; component API follows shadcn's composition style. See M5 |
-| URL state | `returnTo` is read and sanitized on the server. `nuqs` is available for client URL state (for example the active account section) but is never the source of a redirect target |
+| Topic              | Decision                                                                                                                                                                                                                                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth library       | Better Auth, latest stable release (no beta), pinned to an exact version                                                                                                                                                                                                                           |
+| ORM                | Drizzle ORM + drizzle-kit, pinned exact                                                                                                                                                                                                                                                            |
+| Database           | Postgres only. Neon is the documented default, not a dependency                                                                                                                                                                                                                                    |
+| Driver             | `postgres` (postgres.js) with `prepare: false`, in one file. No driver switch                                                                                                                                                                                                                      |
+| Roles              | Better Auth admin plugin, roles `user` (default) and `admin`, defined in `roles.ts`                                                                                                                                                                                                                |
+| Account linking    | On. A signed-in user can link Google or Discord; automatic linking only when the provider reports a verified email                                                                                                                                                                                 |
+| Email verification | Required only when a real mailer is configured. Production needs one unless `ALLOW_NO_MAILER=true`; then sign-up works unverified and password reset is off                                                                                                                                        |
+| Magic link         | Better Auth magic-link plugin, offered on the sign-in page as an alternative to the password. Available in development (console mailer) and in production only when a real mailer is configured; otherwise the option is not rendered. An unknown email creates an account, as with social sign-in |
+| Mail               | `mailer.ts` interface, console mailer for dev, Resend adapter enabled by `RESEND_API_KEY`                                                                                                                                                                                                          |
+| Route protection   | `proxy.ts` does a cookie-presence check only. Real checks happen in server code through `requireSession()` and `requireRole()`                                                                                                                                                                     |
+| Providers          | One env-gated list in `providers.ts`, shared by server config and UI                                                                                                                                                                                                                               |
+| Base URL           | `BETTER_AUTH_URL`, required in production; on Vercel falls back to `VERCEL_PROJECT_PRODUCTION_URL` (production) or `VERCEL_BRANCH_URL` / `VERCEL_URL` (previews), which are also trusted origins                                                                                                   |
+| Rate limiting      | Stored in the database                                                                                                                                                                                                                                                                             |
+| CLI flag           | Keep `--better-auth-drizzle`. `-y` keeps the base template                                                                                                                                                                                                                                         |
+| Tests              | `bun run test`                                                                                                                                                                                                                                                                                     |
+| Auth UI            | Built on the existing shadcn primitives in `src/components/ui`. Behavior follows Clerk's prebuilt components; component API follows shadcn's composition style. See M5                                                                                                                             |
+| URL state          | `returnTo` is read and sanitized on the server. `nuqs` is available for client URL state (for example the active account section) but is never the source of a redirect target                                                                                                                     |
 
 `prepare: false` means the driver sends plain queries instead of prepared statements. Pooled connections (Neon's pooler, Supabase's transaction pooler) hand each query to a different backend connection, and prepared statements break there. Turning them off makes one driver config work on every Postgres provider.
 
@@ -112,6 +112,7 @@ Done when: sign-up, sign-in, session read and sign-out work through the API on l
 - `scripts/seed-admin.ts`: promotes the existing user whose email equals `ADMIN_EMAIL` to `admin`. If no such user exists, print "sign up first" and exit non-zero.
 
 Tests (`bun run test`):
+
 - `safe-redirect`: at least ten hostile payloads rejected, three valid paths accepted.
 - `providers`: a provider with one missing env var is disabled.
 - Integration, against `DATABASE_URL`: a sign-up request carrying `role: "admin"` produces a `user`. Clean up the test user afterwards.
@@ -134,6 +135,7 @@ Route groups, next to the existing `(index)`:
 **Behavior: Clerk's prebuilt components.** Before building, read Clerk's docs for `<SignIn />`, `<SignUp />`, `<UserButton />`, `<UserProfile />`, `<SignedIn>`, `<SignedOut>`, `<Protect>` and `<SignOutButton>`, and try the hosted demo if reachable. Use them to decide what each component is responsible for, which states it has, and how flows hand over to each other. Do not copy Clerk's visual design, its `appearance` prop, or its single-config-object API. Features Clerk has that are cut here: passkeys, MFA, phone, username, email one-time codes, organizations, legal consent, "last used" badges, account deletion.
 
 **API: shadcn's composition style.** Each feature is a set of small named parts that compose, like `Card` + `CardHeader` + `CardContent`. Concretely:
+
 - One concern per part. No component takes a config object or boolean flags that switch whole sections on and off; the page decides what to render by composing parts.
 - Every part accepts `className` (merged with `cn`) and spreads the remaining native props onto its root element. Type props as `React.ComponentProps<...>` plus the few extras.
 - Every part sets a `data-slot="…"` attribute. Variants use `cva`.
@@ -146,39 +148,39 @@ Route groups, next to the existing `(index)`:
 
 Auth entry (`src/components/auth/`):
 
-| Part | Handles |
-|---|---|
+| Part                            | Handles                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SocialButtons`, `SocialButton` | `SocialButtons` renders one `SocialButton` per enabled provider and renders nothing when the list is empty (the "or" separator disappears with it). `SocialButton` takes `provider` and `redirectTo`, shows the provider icon and label, starts the OAuth flow, shows its own pending state and disables its siblings while pending |
-| `PasswordInput` | Built on `InputGroup`; show/hide toggle with an accessible label; passes through `autoComplete` |
-| `SignInForm` | Email and password fields; "Forgot password?" link; inline field errors; a form-level error for wrong credentials that does not reveal whether the email exists; pending state; redirect to `redirectTo` on success; when the account is unverified, shows the "check your email" state with a resend action |
-| `MagicLinkForm` | Email field only; requests a sign-in link carrying `redirectTo` as the callback; then shows a "check your email" state with the address, a resend action with a cooldown, and a way back to change the email. Shows the same confirmation whether or not the account exists |
-| `SignUpForm` | Name, email, password; password rules shown before submit, not only on error; duplicate-email error; on success either redirects (verification off) or switches to the "check your email" state with resend (verification on) |
-| `ForgotPasswordForm` | Email field; always shows the same confirmation whether or not the account exists |
-| `ResetPasswordForm` | Reads the token from the URL; new password plus confirm; handles a missing, expired or already-used token with a link back to forgot-password; on success goes to sign-in with a confirmation |
-| `VerifyEmailStatus` | Success, expired/invalid, and resend states for the verification link landing page |
-| `AuthError` | Maps Better Auth and OAuth callback error codes (for example a provider email that belongs to an unlinked account, or access denied) to readable messages. Used by the forms and by the sign-in page for errors arriving in the query string |
+| `PasswordInput`                 | Built on `InputGroup`; show/hide toggle with an accessible label; passes through `autoComplete`                                                                                                                                                                                                                                     |
+| `SignInForm`                    | Email and password fields; "Forgot password?" link; inline field errors; a form-level error for wrong credentials that does not reveal whether the email exists; pending state; redirect to `redirectTo` on success; when the account is unverified, shows the "check your email" state with a resend action                        |
+| `MagicLinkForm`                 | Email field only; requests a sign-in link carrying `redirectTo` as the callback; then shows a "check your email" state with the address, a resend action with a cooldown, and a way back to change the email. Shows the same confirmation whether or not the account exists                                                         |
+| `SignUpForm`                    | Name, email, password; password rules shown before submit, not only on error; duplicate-email error; on success either redirects (verification off) or switches to the "check your email" state with resend (verification on)                                                                                                       |
+| `ForgotPasswordForm`            | Email field; always shows the same confirmation whether or not the account exists                                                                                                                                                                                                                                                   |
+| `ResetPasswordForm`             | Reads the token from the URL; new password plus confirm; handles a missing, expired or already-used token with a link back to forgot-password; on success goes to sign-in with a confirmation                                                                                                                                       |
+| `VerifyEmailStatus`             | Success, expired/invalid, and resend states for the verification link landing page                                                                                                                                                                                                                                                  |
+| `AuthError`                     | Maps Better Auth and OAuth callback error codes (for example a provider email that belongs to an unlinked account, or access denied) to readable messages. Used by the forms and by the sign-in page for errors arriving in the query string                                                                                        |
 
 The sign-in and sign-up pages compose these inside a `Card`: header (title, description), `SocialButtons`, separator, the form, and a footer link to the other page. On sign-in, when `magicLinkEnabled` is true, the page also renders a switch between `SignInForm` and `MagicLinkForm` ("Email me a sign-in link" / "Use password instead"); the page passes the flag down, the forms do not read env. Keep the chosen method in the URL with `nuqs` so a refresh or the back button keeps it. An expired or reused magic link lands on sign-in with the error shown through `AuthError` and the magic-link form preselected. The footer link carries `returnTo` across, so switching between sign-in and sign-up does not lose the destination.
 
 Session-aware parts:
 
-| Part | Handles |
-|---|---|
-| `SignedIn`, `SignedOut` | Server components that render children based on `getSession()` |
-| `RoleGate` | Server component; `role` (one or several) and optional `fallback`. For showing or hiding UI only; it does not replace `requireRole()` |
-| `SignOutButton` | Signs out, then redirects to `/`; pending state; polymorphic so it can render as a menu item |
-| `UserAvatar` | Provider image when present, initials fallback |
-| `UserButton` | Avatar trigger opening a menu with name and email, role badge, "Account", "Admin" (admins only), theme toggle if the feature flag allows it, and sign out. Fully keyboard operable |
+| Part                    | Handles                                                                                                                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SignedIn`, `SignedOut` | Server components that render children based on `getSession()`                                                                                                                     |
+| `RoleGate`              | Server component; `role` (one or several) and optional `fallback`. For showing or hiding UI only; it does not replace `requireRole()`                                              |
+| `SignOutButton`         | Signs out, then redirects to `/`; pending state; polymorphic so it can render as a menu item                                                                                       |
+| `UserAvatar`            | Provider image when present, initials fallback                                                                                                                                     |
+| `UserButton`            | Avatar trigger opening a menu with name and email, role badge, "Account", "Admin" (admins only), theme toggle if the feature flag allows it, and sign out. Fully keyboard operable |
 
 Account page sections (each a `Card`, composed by the page):
 
-| Part | Handles |
-|---|---|
-| `ProfileForm` | Update display name; email shown read-only with a verified/unverified badge |
-| `ChangePasswordForm` | Current, new and confirm password; signs out other sessions on success; rendered only when the user has a password credential (users who only ever signed in with a provider or a magic link see a short note instead) |
-| `ProfilePicture` | One row per connected provider with its saved picture; "Use" makes it the profile picture, "Refresh" ("Fetch" when none is saved) pulls the latest one from the provider. Server actions in `src/actions/provider-avatar.ts` |
-| `ConnectedAccounts` | One row per enabled provider with linked state and link/unlink actions; refuses to unlink the last remaining sign-in method; shows link errors through `AuthError` |
-| `ActiveSessions` | Lists sessions with device and last-active, marks the current one, revokes others individually |
+| Part                 | Handles                                                                                                                                                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProfileForm`        | Update display name; email shown read-only with a verified/unverified badge                                                                                                                                                  |
+| `ChangePasswordForm` | Current, new and confirm password; signs out other sessions on success; rendered only when the user has a password credential (users who only ever signed in with a provider or a magic link see a short note instead)       |
+| `ProfilePicture`     | One row per connected provider with its saved picture; "Use" makes it the profile picture, "Refresh" ("Fetch" when none is saved) pulls the latest one from the provider. Server actions in `src/actions/provider-avatar.ts` |
+| `ConnectedAccounts`  | One row per enabled provider with linked state and link/unlink actions; refuses to unlink the last remaining sign-in method; shows link errors through `AuthError`                                                           |
+| `ActiveSessions`     | Lists sessions with device and last-active, marks the current one, revokes others individually                                                                                                                               |
 
 #### Rules for all of them
 
@@ -214,16 +216,16 @@ Do not push this branch. Merging it to `main` publishes to npm, so the human doe
 
 ## 6. Environment variables
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `BETTER_AUTH_SECRET` | yes | Signing and encryption; must stay stable |
-| `BETTER_AUTH_URL` | in production | Canonical base URL |
-| `DATABASE_URL` | yes | Runtime connection (pooled where available) |
-| `DATABASE_URL_UNPOOLED` | optional | Direct connection for migrations |
-| `ADMIN_EMAIL` | optional | Used by `seed:admin` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | Enables Google |
-| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | optional | Enables Discord |
-| `RESEND_API_KEY`, `MAIL_FROM` | optional | Real mailer; turns on required email verification and magic links in production |
+| Variable                                     | Required      | Purpose                                                                         |
+| -------------------------------------------- | ------------- | ------------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`                         | yes           | Signing and encryption; must stay stable                                        |
+| `BETTER_AUTH_URL`                            | in production | Canonical base URL                                                              |
+| `DATABASE_URL`                               | yes           | Runtime connection (pooled where available)                                     |
+| `DATABASE_URL_UNPOOLED`                      | optional      | Direct connection for migrations                                                |
+| `ADMIN_EMAIL`                                | optional      | Used by `seed:admin`                                                            |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`   | optional      | Enables Google                                                                  |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | optional      | Enables Discord                                                                 |
+| `RESEND_API_KEY`, `MAIL_FROM`                | optional      | Real mailer; turns on required email verification and magic links in production |
 
 Confirm the Better Auth names in M0. Callback URLs are `/api/auth/callback/google` and `/api/auth/callback/discord`.
 
@@ -238,10 +240,10 @@ Confirm the Better Auth names in M0. Callback URLs are `/api/auth/callback/googl
 7. Forgot-password and reset work end to end using the link printed by the console mailer.
 8. `NODE_ENV=production bun run start` without `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` or a mailer fails with a clear error; with `ALLOW_NO_MAILER=true` it starts, logs the warning, and hides magic links and forgot-password.
 9. If social keys were provided: sign-in works and a signed-in email user can link the provider on `/account`. If not, state that this was not tested.
-9a. Switching from sign-in to sign-up and back keeps `returnTo`. Wrong-password and unknown-email attempts show the same message. An expired or reused reset link shows the recovery state, not a crash.
-9b. On `/account`: switching and refreshing the profile picture per provider, name update, password change and revoking another session work; the last sign-in method cannot be unlinked.
-9c. Every auth form is usable by keyboard alone and renders correctly in light and dark at 320px width.
-9d. Magic link: requesting one prints the link through the console mailer; opening it signs in and lands on `returnTo`; opening it a second time shows the expired-link state. With `NODE_ENV=production` and no real mailer, the option is not rendered.
+   9a. Switching from sign-in to sign-up and back keeps `returnTo`. Wrong-password and unknown-email attempts show the same message. An expired or reused reset link shows the recovery state, not a crash.
+   9b. On `/account`: switching and refreshing the profile picture per provider, name update, password change and revoking another session work; the last sign-in method cannot be unlinked.
+   9c. Every auth form is usable by keyboard alone and renders correctly in light and dark at 320px width.
+   9d. Magic link: requesting one prints the link through the console mailer; opening it signs in and lands on `returnTo`; opening it a second time shows the expired-link state. With `NODE_ENV=production` and no real mailer, the option is not rendered.
 10. `bun run setup` works on a copy of the project with no `.env.local`, and is harmless when run twice.
 11. The locally built CLI scaffolds both variants; each passes install, typecheck, lint and build.
 
@@ -268,16 +270,16 @@ Report honestly. A check that could not be run is reported as not run, with the 
 
 Checked on 2026-11-13 against the installed packages (source and type definitions).
 
-| Package | Version |
-|---|---|
-| `better-auth` | 1.7.23 |
-| `auth` (Better Auth CLI, dev) | 1.7.23 |
-| `drizzle-orm` | 0.45.4 |
-| `drizzle-kit` (dev) | 0.31.11 |
-| `postgres` | 4.1.1 |
-| `zod` | 4.6.7 |
-| `resend` | 6.38.0 |
-| `server-only` | 0.0.1 |
+| Package                       | Version |
+| ----------------------------- | ------- |
+| `better-auth`                 | 1.7.23  |
+| `auth` (Better Auth CLI, dev) | 1.7.23  |
+| `drizzle-orm`                 | 0.45.4  |
+| `drizzle-kit` (dev)           | 0.31.11 |
+| `postgres`                    | 4.1.1   |
+| `zod`                         | 4.6.7   |
+| `resend`                      | 6.38.0  |
+| `server-only`                 | 0.0.1   |
 
 Corrected assumptions:
 
@@ -306,4 +308,3 @@ Corrected assumptions:
 - `fetchProviderImage` (`src/lib/auth/provider-avatars.ts`) asks Google's userinfo endpoint directly, because Better Auth's Google provider only decodes the stored ID token and would keep returning the picture from sign-in time. Other providers use their own `getUserInfo`.
 - Refresh gets a valid access token through `getAccessToken` (refreshing it when possible). Without a usable token (for example Google without a refresh token after an hour) the provider rejects it and the user is asked to reconnect the provider.
 - Pictures are stored as the provider's image URL, not copied. `encryptOAuthTokens` is on, so the link hooks decrypt the access token with `decryptOAuthToken` (database hooks see the stored, encrypted row). `/get-access-token`, `/refresh-token` and `/account-info` are in `disabledPaths`; that only blocks the HTTP routes, so server-side `auth.api.getAccessToken` still works. Tokens stored before stay readable as plaintext until the next sign-in or refresh rewrites them encrypted. ID tokens are not encrypted by Better Auth.
-
