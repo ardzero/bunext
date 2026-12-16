@@ -73,17 +73,20 @@ npm run dev
 
 #### Command list
 
-| Command                | Action                                        |
-| :--------------------- | :-------------------------------------------- |
-| `bun run dev`          | Starts local dev server at `localhost:3000`   |
-| `bun run build`        | Build your production app to `./.next/`       |
-| `bun run start`        | Start the production server (run after build) |
-| `bun run preview`      | Build and start production server locally     |
-| `bun run lint`         | Run Oxlint                                    |
-| `bun run lint:fix`     | Run Oxlint with auto-fix                      |
-| `bun run typecheck`    | Run type checking (`bun check`)               |
-| `bun run format`       | Run Oxfmt to format code                      |
-| `bun run format:check` | Check code formatting with Oxfmt              |
+| Command                 | Action                                        |
+| :---------------------- | :-------------------------------------------- |
+| `bun run dev`           | Starts local dev server at `localhost:3000`   |
+| `bun run build`         | Build your production app to `./.next/`       |
+| `bun run start`         | Start the production server (run after build) |
+| `bun run preview`       | Build and start production server locally     |
+| `bun run check`         | Run format, lint, typecheck, and knip         |
+| `bun run check:changed` | Run checks scoped to changed files            |
+| `bun run lint`          | Run Oxlint                                    |
+| `bun run lint:fix`      | Run Oxlint with auto-fix                      |
+| `bun run typecheck`     | Run type checking (`bun check`)               |
+| `bun run format`        | Run Oxfmt to format code                      |
+| `bun run format:check`  | Check code formatting with Oxfmt              |
+| `bun run knip`          | Find unused files, exports, and dependencies  |
 
 > Just replace `bun` with `npm` if you're using npm
 

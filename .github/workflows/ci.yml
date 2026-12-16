@@ -62,14 +62,8 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
-      - name: Lint
-        run: bun run lint
-
-      - name: Format
-        run: bun run format:check
-
-      - name: Typecheck
-        run: bun run typecheck
+      - name: Check (format, lint, typecheck, knip)
+        run: bun run check
 
       - name: Build
         run: bun run build

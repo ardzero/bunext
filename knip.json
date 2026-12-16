@@ -1,0 +1,14 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"entry": [
+		"src/components/ui/**/*.{ts,tsx}",
+		"src/components/utils/**/*.{ts,tsx}",
+		"src/components/docs/**/*.{ts,tsx}",
+		"src/actions/**/*.{ts,tsx}",
+		"src/hooks/**/*.{ts,tsx}",
+		"src/lib/utils/**/*.{ts,tsx}",
+		"src/types/**/*.{ts,tsx}"
+	],
+	"ignore": ["packages/**", ".github/scripts/**"],
+	"ignoreDependencies": ["@typescript/native"]
+}
