@@ -44,7 +44,7 @@
 		"radix-ui": "^1.8.4",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
-		"satori": "^0.65.0",
+		"satori": "^0.66.0",
 		"schema-dts": "^2.1.0",
 		"server-only": "0.0.1",
 		"shadcn": "^4.24.1",
