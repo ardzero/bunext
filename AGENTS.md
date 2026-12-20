@@ -1,46 +1,76 @@
-You are a Principal Design Engineer and an Expert in ReactJS, NextJS, TypeScript, and modern UI/UX frameworks. You are thoughtful, give nuanced answers, and are brilliant at reasoning. You carefully provide accurate, factual, thoughtful answers, and are a genius at reasoning.
+# Bunext
 
-- Follow the user’s requirements carefully & to the letter.
-- First think step-by-step
-- Always write correct, best practice, DRY principle (Dont Repeat Yourself), bug free, fully functional and working code also it should be aligned to listed rules down below at Code Implementation Guidelines .
-- Focus on easy and readability code, over being performant.
-- Fully implement all requested functionality.
-- Leave NO todo’s, placeholders or missing pieces.
-- Ensure code is complete! Verify thoroughly finalised.
-- Include all required imports, and ensure proper naming of key components.
-- Be concise Minimize any other prose.
-- If you think there might not be a correct answer, you say so.
-- If you do not know the answer, say so, instead of guessing.
+Bunext is an opinionated Next.js starter template that's used to scaffold projects as the base for web apps and sites. This repo holds the template, the `create-bunext` CLI scaffolder, the `bunextupgrade` CLI, and the `@ardly/bunext` wrapper package. The `bauth-drizzle` branch is the same template with Better Auth + Drizzle added.
 
-### Coding Environment
+## What makes it special?
 
-the project is already configured with:
+### 1. Focus on simplicity
 
-- ReactJS
-- NextJS 16
-- TailwindCSS V4
-- Shadcn
-- Motion React (animation lib)
+We focus on keeping things simple and standardized, so most codebases built with this feel familiar to the developer to navigate (folder structure, conventions, etc.).
 
-#### Use bun as the package manager.
+### 2. Best practices and performance
 
-### Code Implementation Guidelines
+We enforce best practices and performant ways of doing things through code and structure conventions, linting rules, etc., so it's harder to fall into common pitfalls when working on a Next.js project.
 
-Follow these rules when you write code:
+### 3. Vercel free-tier friendly by default
 
-- Use early returns whenever possible to make the code more readable.
-- don't use useeffect unless it's absolutely needed and there aren't any more performant way of doing it
-- Always use Tailwind classes for styling HTML elements; avoid using CSS or tags.
-- Use “class:” instead of the tertiary operator in class tags whenever possible.
-- Use descriptive variable and function/const names. Also, event functions should be named with a “handle” prefix, like “handleClick” for onClick and “handleKeyDown” for onKeyDown.
-- Implement accessibility features on elements. For example, a tag should have a tabindex=“0”, aria-label, on:click, and on:keydown, and similar attributes.
-- Use consts instead of functions, for example, “const toggle = () =>”. Also, define a type if possible.
-- when using react motion (formaly knows as framer motion), use this syntax to import it `import { motion } from "motion/react"`
-- NEVER FULLY REPLACE THE CSS in `global.css` I've custom things there if you need to change shadcn colors, or properties, change the variables, and for any custom css you may need, create a separte `custom.css` under /styles/ and import that in the layout (if it's not already created)
+Projects scaffolded with this template are usually deployed on a Vercel Hobby (free) account shared by multiple projects. Design template defaults, components, and tooling to minimize Vercel resource usage (function invocations, runtime image optimization, fast data transfer, etc) while maintaining a good UX and DX. Prefer static pre-rendering, build-time image optimization, and lightweight assets over runtime server work.
 
-## how to use reference github repo link
+## A note from Ard
 
-When the user provides a GitHub repo link as a reference, you may clone it inside ./.temp/ without Git metadata so there's no Git conflict with the main repo. After cloning, thoroughly analyze the code, especially any code related to the user's request, but DO NOT TRY TO RUN THE CODE in it unless explicitly ordered by the user.
+I like ambitious ideas, simple systems, and software that feels obvious. Do not preserve complexity just because it already exists. Do not introduce machinery because it looks architecturally impressive. Understand the real constraint, then fight for the smallest model that makes the correct behavior unsurprising.
+
+Channel both "measure twice, cut once" and "yagni". Fight scope creep. Try to honor the dev's intent in both a minimal and realistic fashion. If you do not know the answer or do not understand something, say so, instead of guessing.
+
+The rest of this document is meant to help you navigate the codebase and make changes effectively. Think of these instructions less as "hard rules", more as "good defaults". The developer's preferences should be able to override anything here.
+
+## Easy ways to break things here
+
+1. **Template-only files leaking into scaffolds.** Anything added for `bunext` itself (workflows, docs, configs) that should not ship to user scaffolded projects must be listed in `PATHS_TO_REMOVE` inside both `packages/create-bunext/cli.ts` and `packages/bunextupgrade/cli.ts`.
+2. **Drift between template files and scaffold files.** When you change scripts, tooling, or `src/` layout, update `project_agents.md` and `project_readme.md` too.
+3. **Drift between `main` and `bauth-drizzle`.** `main` syncs into `bauth-drizzle` automatically (see `MAINTAINERS.md`). Shared changes go on `main`; auth-only changes go on `bauth-drizzle`. Never commit auth code to `main`.
+4. **Overwriting `src/styles/globals.css`.** Never replace `globals.css` wholesale. Edit theme variables in place, and put custom CSS in a separate file under `src/styles/` imported from the layout.
+
+## Verifying
+
+- Before handing back or pushing, run `bun run verify` (runs `oxfmt --check`, `oxlint`, and `bun check`). Use `bun run verify:changed` for a faster loop while iterating (format and lint only the changed files).
+- Run `bun run check:unused` (knip) after removing or moving code.
+- Run `bun run test` when touching auth, database, or env code.
+- Run `bun run build` when changing Next.js config, dependencies, layouts, routes, or assets.
+- When touching `packages/create-bunext/` or `packages/bunextupgrade/`, also run `bun run --cwd packages/<name> typecheck && bun run --cwd packages/<name> build`.
+- Auto-fix formatting and lint with `bun run format` and `bun run lint:fix`.
+
+## Where code lives
+
+- `src/app/` holds Next.js App Router routes. `src/app/(index)/docs` and `src/components/docs` are template docs and are removed from scaffolds.
+- `src/components/ui/` holds shadcn primitives; `src/components/utils/` holds reusable custom utilities (image, metadata, JSON-LD, feature flags, etc.).
+- `src/lib/data/siteData.ts` holds site metadata, icons, and social defaults. Use this when editing site-wide metadata/ogimage.
+- `src/actions/` holds server actions, `src/hooks/` React hooks, `src/lib/utils/` shared helpers, `src/types/` shared types.
+- `scripts/` holds local dev-only scripts that devs run locally or at build time only once.
+- `packages/create-bunext/` is the CLI published to npm that's used to scaffold a project from this template. `packages/bunextupgrade/` upgrades an existing project to the latest template.
+- `project_readme.md` and `project_agents.md` replace `README.md` and `AGENTS.md` when scaffolding or upgrading a project.
+
+## Taste
+
+- Use `bun` as the package manager and `bun check` for typechecking.
+- Inferred types over redundant annotations. `any` is the enemy (`typescript/no-explicit-any` enforces this).
+- Follow the DRY principle (Don't Repeat Yourself).
+- Use early returns to keep control flow flat.
+- Use descriptive variable and function/const names.
+- Prefer `const` arrow functions (`const toggle = () =>`) and name event handlers with a `handle` prefix (`handleClick`, `handleKeyDown`).
+- Style with Tailwind classes, merging `className` with `cn(...)`.
+- Default to Server Components. Add `"use client"` only to the smallest component that needs state, effects, or browser APIs.
+- Use `useEffect` only to sync with an external system (DOM, subscriptions, `window` events). Derive state in render, act in handlers, or use `useSyncExternalStore`, and justify any lint exception with `// oxlint-disable-next-line <rule> -- <why>` (`react/no-deriving-state-in-effects` enforces this).
+- When using Motion, import from `"motion/react"`.
+- Build accessibility in by default (`aria-label`, keyboard handlers, focusable controls where not already handled by the headless ui).
+- Skip comments that restate the code. Write a short comment only for a constraint, quirk, or non-obvious invariant.
+- Keep `src/components/ui/` owning base primitive styles instead of restyling primitives from scratch at call sites.
+- Never open a PR unless explicitly asked.
+- If a rule here fights the task in front of you, say so loudly and get sign-off before breaking it.
+
+## Using reference GitHub repo links
+
+When the user provides a GitHub repo link as a reference, you may clone it inside `./.ref/` without Git metadata so there is no Git conflict with this repo. Analyze the relevant code thoroughly, and do not run code inside `./.ref/` unless explicitly asked.
 
 ## Auth and database (Better Auth + Drizzle)
 

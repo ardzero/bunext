@@ -2,7 +2,7 @@
 
 # ?{project-name}
 
-An Nextjs website built on top of the [bunext](https://bunext.ardzero.com/) starter kit.
+A Next.js website built on top of the [bunext](https://bunext.ardzero.com/) starter kit.
 
 ### Project Repo: [?{project-name}](?{repo-link})
 
@@ -22,21 +22,25 @@ Open [localhost:3000](http://localhost:3000), create an account, and you're in. 
 
 #### Command list
 
-| Command                 | Action                                                             |
-| :---------------------- | :----------------------------------------------------------------- |
-| `bun run dev`           | Start the dev server at `localhost:3000`                           |
-| `bun run build`         | Production build                                                   |
-| `bun run start`         | Serve the production build                                         |
-| `bun run setup`         | Create `.env.local`, generate the secret, check the DB, migrate    |
-| `bun run setup:vercel`  | Push the secret, database and mail settings to Vercel; migrate     |
-| `bun run db:generate`   | Create a migration from schema changes in `src/lib/db/schema`      |
-| `bun run db:migrate`    | Apply pending migrations                                           |
-| `bun run db:studio`     | Browse the database with Drizzle Studio                            |
-| `bun run auth:generate` | Regenerate `src/lib/db/schema/auth.ts` after changing auth plugins |
-| `bun run seed:admin`    | Promote the user with `ADMIN_EMAIL` to admin                       |
-| `bun run test`          | Run the tests (loads `.env.local`; bare `bun test` does not work)  |
-| `bun run typecheck`     | Type-check                                                         |
-| `bun run lint`          | Lint                                                               |
+| Command                  | Action                                                             |
+| :----------------------- | :----------------------------------------------------------------- |
+| `bun run dev`            | Start the dev server at `localhost:3000`                           |
+| `bun run build`          | Production build                                                   |
+| `bun run start`          | Serve the production build                                         |
+| `bun run setup`          | Create `.env.local`, generate the secret, check the DB, migrate    |
+| `bun run setup:vercel`   | Push the secret, database and mail settings to Vercel; migrate     |
+| `bun run db:generate`    | Create a migration from schema changes in `src/lib/db/schema`      |
+| `bun run db:migrate`     | Apply pending migrations                                           |
+| `bun run db:studio`      | Browse the database with Drizzle Studio                            |
+| `bun run auth:generate`  | Regenerate `src/lib/db/schema/auth.ts` after changing auth plugins |
+| `bun run seed:admin`     | Promote the user with `ADMIN_EMAIL` to admin                       |
+| `bun run test`           | Run the tests (loads `.env.local`; bare `bun test` does not work)  |
+| `bun run verify`         | Format check, lint, and typecheck in one command                   |
+| `bun run verify:changed` | Same as `verify`, but format and lint only changed files           |
+| `bun run format`         | Format files with Oxfmt                                            |
+| `bun run lint`           | Lint files with Oxlint (`lint:fix` to auto-fix)                    |
+| `bun run typecheck`      | Type check with `bun check`                                        |
+| `bun run check:unused`   | Check for unused files, exports, and dependencies                  |
 
 ## Environment variables
 
@@ -198,7 +202,7 @@ builds keep Sharp for the Next.js image optimizer.
 
 ## Tech Stack
 
-- [Nextjs 16](https://nextjs.org/)
+- [Next.js 16](https://nextjs.org/)
 - [Better Auth](https://www.better-auth.com/) + [Drizzle ORM](https://orm.drizzle.team/) on Postgres
 - [React 19](https://react.dev/)
 - [Tailwind CSS v4](https://tailwindcss.com/)
@@ -208,6 +212,7 @@ builds keep Sharp for the Next.js image optimizer.
 - [Motion react](https://motion.dev/docs/react) (animation lib)
 - [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting with built-in Tailwind CSS class sorting
 - [Oxlint](https://oxc.rs/docs/guide/usage/linter) for linting
+- [Knip](https://knip.dev/) for finding unused files, exports, and dependencies
 
 ## Config
 

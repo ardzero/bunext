@@ -20,9 +20,11 @@
 		"build": "next build",
 		"start": "next start",
 		"preview": "next build && next start",
+		"verify": "bun scripts/verify.ts",
+		"verify:changed": "bun scripts/verify.ts --changed",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
-		"typecheck": "bun check --no-script",
+		"typecheck": "bun check",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"test": "bun test --conditions=react-server --env-file=.env.local",
@@ -34,9 +36,7 @@
 		"setup:vercel": "bun scripts/setup-vercel.ts",
 		"seed:admin": "bun --conditions=react-server scripts/seed-admin.ts",
 		"generate:icons": "bun scripts/generate-icons.ts",
-		"check": "bun scripts/check.ts",
-		"check:changed": "bun scripts/check.ts --changed",
-		"knip": "knip-bun"
+		"check:unused": "knip-bun"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",

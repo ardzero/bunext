@@ -51,23 +51,13 @@ export const getBaseUrl = (path?: string): string => {
 	return url;
 };
 
-export function nullChecker(string: any, optinalPassedString?: string) {
-	if (
-		string === undefined ||
-		string === null ||
-		string === "" ||
-		string === " " ||
-		string === false
-	) {
-		if (
-			optinalPassedString === undefined ||
-			optinalPassedString == null ||
-			optinalPassedString == ""
-		) {
-			return null;
-		} else return optinalPassedString;
-	} else return string;
-}
+/** Returns `value`, or `fallback` (else null) when `value` is empty, blank, false or nullish. */
+export const nullChecker = <T>(value: T, fallback?: string): T | string | null => {
+	const isEmpty =
+		value === undefined || value === null || value === "" || value === " " || value === false;
+	if (!isEmpty) return value;
+	return fallback || null;
+};
 
 // contaverts text to normal case
 export function convertToNormalCase(inputString: string | undefined) {

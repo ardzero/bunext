@@ -1,0 +1,83 @@
+# ?{project-name}
+
+<!-- Describe what this app does, who it is for -->
+
+## What makes it special?
+
+<!-- Describe 2-3 core things that are unique about the project. -->
+
+## A note from Ard
+
+I like ambitious ideas, simple systems, and software that feels obvious. Do not preserve complexity just because it already exists. Do not introduce machinery because it looks architecturally impressive. Understand the real constraint, then fight for the smallest model that makes the correct behavior unsurprising.
+
+Channel both "measure twice, cut once" and "yagni". Fight scope creep. Try to honor the dev's intent in both a minimal and realistic fashion. If you do not know the answer or do not understand something, say so, instead of guessing.
+
+The rest of this document is meant to help you navigate the codebase and make changes effectively. Think of these instructions less as "hard rules", more as "good defaults". The developer's preferences should be able to override anything here.
+
+## Hosting & resource constraints
+
+- This is hosted on a Vercel Hobby account shared by multiple projects. Aim to minimize Vercel and external/DB resource usage (function invocations, runtime image optimization, fast data transfer, bandwidth) for every feature while maintaining a good UX and DX.
+- Prefer static pre-rendering, build-time image optimization, caching, and small payloads over runtime server work unless a feature truly needs it.
+- Guard against spam, DDoS, and abuse on any public endpoint or server-backed feature: never expose open proxies or unrestricted remote image optimization (strictly allowlist `images.remotePatterns` if remote optimization is needed), validate and bound request inputs/sizes, and put rate limiting or bot protection on any route handler, server action, or form that triggers functions, emails, or DB writes.
+
+## Verifying
+
+- Before handing back or pushing, run `bun run verify` (runs `oxfmt --check`, `oxlint`, and `bun check`). Use `bun run verify:changed` for a faster loop while iterating (format and lint only the changed files).
+- Run `bun run check:unused` (knip) after removing or moving code.
+- Run `bun run test` when touching auth, database, or env code.
+- Run `bun run build` when changing Next.js config, dependencies, layouts, routes, or assets.
+- Auto-fix formatting and lint with `bun run format` and `bun run lint:fix`.
+
+## Where code lives
+
+- `src/app/` holds Next.js App Router routes.
+- `src/components/ui/` holds shadcn primitives; `src/components/utils/` holds reusable custom utilities (image, metadata, JSON-LD, feature flags, etc.).
+- `src/lib/data/siteData.ts` holds site metadata, icons, and social defaults. Use this when editing site-wide metadata/ogimage.
+- `src/actions/` holds server actions, `src/hooks/` React hooks, `src/lib/utils/` shared helpers, `src/types/` shared types.
+- `scripts/` holds local dev-only scripts that devs run locally or at build time only once.
+
+## Taste
+
+- Use `bun` as the package manager and `bun check` for typechecking.
+- Inferred types over redundant annotations. `any` is the enemy (`typescript/no-explicit-any` enforces this).
+- Follow the DRY principle (Don't Repeat Yourself).
+- Use early returns to keep control flow flat.
+- Use descriptive variable and function/const names.
+- Prefer `const` arrow functions (`const toggle = () =>`) and name event handlers with a `handle` prefix (`handleClick`, `handleKeyDown`).
+- Style with Tailwind classes, merging `className` with `cn(...)`.
+- Never replace `src/styles/globals.css` wholesale. Edit theme variables in place, and put custom CSS in a separate file under `src/styles/` imported from the layout.
+- Default to Server Components. Add `"use client"` only to the smallest component that needs state, effects, or browser APIs.
+- Use `useEffect` only to sync with an external system (DOM, subscriptions, `window` events). Derive state in render, act in handlers, or use `useSyncExternalStore`, and justify any lint exception with `// oxlint-disable-next-line <rule> -- <why>` (`react/no-deriving-state-in-effects` enforces this).
+- When using Motion, import from `"motion/react"`.
+- Build accessibility in by default (`aria-label`, keyboard handlers, focusable controls where not already handled by the headless ui).
+- Skip comments that restate the code. Write a short comment only for a constraint, quirk, or non-obvious invariant.
+- Keep `src/components/ui/` owning base primitive styles instead of restyling primitives from scratch at call sites.
+- Never open a PR unless explicitly asked.
+- If a rule here fights the task in front of you, say so loudly and get sign-off before breaking it.
+
+## Auth and database (Better Auth + Drizzle)
+
+- Protected server code must check the session itself: call `requireSession()` or `requireRole(...)` from `@/lib/auth/session` in every protected page, layout, server action and route handler. Never rely on `src/proxy.ts`; it only checks that a cookie exists.
+- `<SignedIn>`, `<SignedOut>` and `<RoleGate>` only show or hide UI; they are not access control.
+- Redirect targets from the URL (`returnTo`) must go through `safeRedirect()` on the server before they are used.
+- Never hand-edit `src/lib/db/schema/auth.ts`. Change the Better Auth config, run `bun run auth:generate`, then `bun run db:generate`.
+- Domain tables go in `src/lib/db/schema/app.ts`; commit the generated migrations in `drizzle/`.
+- Only `src/lib/db/index.ts` imports the database driver (`postgres`). Everything else imports `db` from `@/lib/db` (`scripts/setup.ts` is the exception: it runs before the env is complete).
+- Read env through `@/lib/env` (zod-validated, server-only). Add new variables there and to `.env.example`.
+- Roles live in `src/lib/auth/roles.ts`; give a new role permissions in `rolePermissions` in `src/lib/auth/auth.ts`.
+- Auth UI lives in `src/components/auth` and follows the shadcn composition style: small parts, `data-slot`, `className` merged with `cn`, native props spread.
+
+## Deploying (Vercel)
+
+The full guide is the "Deploying to Vercel" section of the project readme. When asked to deploy or set Vercel env:
+
+- Use `bun run setup:vercel` (interactive; needs the Vercel CLI). To set variables yourself use `vercel env add`, and never print secret values.
+- Set `BETTER_AUTH_SECRET`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, and either `RESEND_API_KEY` + `MAIL_FROM` or `ALLOW_NO_MAILER=true`, for **both** Preview and Production (previews run with `NODE_ENV=production` and return 500 without them). Use a new secret per environment.
+- Leave `BETTER_AUTH_URL` unset on Vercel unless the canonical domain differs from the project's production domain; it must be https. Never copy `http://localhost:3000` from `.env.local`.
+- Migrate the target database before deploying: `DATABASE_URL_UNPOOLED="<direct url>" bun run db:migrate`.
+- Env changes only apply to new deployments; redeploy after changing them.
+- Tell the user what you can't do for them: register `https://<branch or production url>/api/auth/callback/<provider>` with each OAuth provider, turn off Deployment Protection for previews if outside testers need access, and verify a Resend domain (`onboarding@resend.dev` only delivers to the Resend account owner).
+
+## Using reference GitHub repo links
+
+When the user provides a GitHub repo link as a reference, you may clone it inside `./.ref/` without Git metadata so there is no Git conflict with this repo. Analyze the relevant code thoroughly, and do not run code inside `./.ref/` unless explicitly asked.

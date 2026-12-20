@@ -8,7 +8,9 @@
 		"react/react-in-jsx-scope": "off",
 		"nextjs/no-img-element": "off",
 		"jsx-a11y/prefer-tag-over-role": "off",
-		"prefer-const": "warn"
+		"prefer-const": "warn",
+		"typescript/no-explicit-any": "error",
+		"react/no-deriving-state-in-effects": "error"
 	},
 	"overrides": [
 		{
@@ -25,6 +27,6 @@
 		"build/**",
 		"packages/*/dist/**",
 		"next-env.d.ts",
-		".temp/**"
+		".ref/**"
 	]
 }

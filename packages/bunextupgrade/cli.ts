@@ -28,7 +28,9 @@ const BACKUP_DIR = ".bunext-upgrade-backup";
 const PATHS_TO_REMOVE: string[] = [
 	"create-bunext",
 	"packages",
-	".github/workflows",
+	".github",
+	"MAINTAINERS.md",
+	"docs/bauth-drizzle-handoff.md",
 	"src/app/(index)/docs",
 	"src/components/docs",
 ];
@@ -123,6 +125,18 @@ function applyProjectReadme(
 	writeFileSync(readmePath, content);
 	rmSync(projectReadmePath, { force: true });
 }
+
+// Replace the template's AGENTS.md with the scaffold version.
+const applyProjectAgents = (projectRoot: string, nameForPackage: string): void => {
+	const projectAgentsPath = resolve(projectRoot, "project_agents.md");
+	if (!existsSync(projectAgentsPath)) return;
+	const content = readFileSync(projectAgentsPath, "utf-8").replace(
+		/\?\{project-name\}/g,
+		nameForPackage,
+	);
+	writeFileSync(resolve(projectRoot, "AGENTS.md"), content);
+	rmSync(projectAgentsPath, { force: true });
+};
 
 function isBunextProject(cwd: string): { ok: true } | { ok: false; missing: string } {
 	for (const path of REQUIRED_PATHS) {
@@ -363,6 +377,7 @@ async function main(): Promise<void> {
 	}
 
 	applyProjectReadme(tempRoot, nameForPackage, remoteUrl, ogImagePathForReadme);
+	applyProjectAgents(tempRoot, nameForPackage);
 	s.stop("Template cleaned");
 
 	const oldPublic = resolve(cwd, "public");

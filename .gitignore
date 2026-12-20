@@ -30,7 +30,7 @@
 # misc
 .DS_Store
 *.pem
-/.temp/
+/.ref/
 
 # debug
 npm-debug.log*
