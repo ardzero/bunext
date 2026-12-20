@@ -2,7 +2,7 @@
 
 # ?{project-name}
 
-An Nextjs website built on top of the [bunext](https://bunext.ardzero.com/) starter kit.
+A Next.js website built on top of the [bunext](https://bunext.ardzero.com/) starter kit.
 
 ### Project Repo: [?{project-name}](?{repo-link})
 
@@ -32,13 +32,18 @@ npm run dev
 
 #### Command list
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun run dev`             | Starts local dev server at `localhost:4321`      |
-| `bun run build`           | Build your production site to `./dist/`          |
-| `bun run preview`         | Preview your build locally, before deploying     |
-| `bun run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun run astro -- --help` | Get help using the Astro CLI                     |
+| Command                  | Action                                                   |
+| :----------------------- | :------------------------------------------------------- |
+| `bun run dev`            | Starts local dev server at `localhost:3000`              |
+| `bun run build`          | Build your production app to `./.next/`                  |
+| `bun run start`          | Start the production server (run after build)            |
+| `bun run preview`        | Build and start the production server locally            |
+| `bun run verify`         | Run format check, lint, and typecheck in one command     |
+| `bun run verify:changed` | Same as `verify`, but format and lint only changed files |
+| `bun run format`         | Format files with Oxfmt                                  |
+| `bun run lint`           | Lint files with Oxlint (`lint:fix` to auto-fix)          |
+| `bun run typecheck`      | Type check with `bun check`                              |
+| `bun run check:unused`   | Check for unused files, exports, and dependencies        |
 
 > just replace `bun` with `npm` if you're using npm
 
@@ -74,7 +79,7 @@ builds keep Sharp for the Next.js image optimizer.
 
 ## Tech Stack
 
-- [Nextjs 16](https://astro.build/)
+- [Next.js 16](https://nextjs.org/)
 - [React 19](https://react.dev/)
 - [Tailwind CSS v4](https://tailwindcss.com/)
 - [Radix UI Primitives](https://www.radix-ui.com/primitives)
@@ -83,6 +88,7 @@ builds keep Sharp for the Next.js image optimizer.
 - [Motion react](https://motion.dev/docs/react) (animation lib)
 - [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting with built-in Tailwind CSS class sorting
 - [Oxlint](https://oxc.rs/docs/guide/usage/linter) for linting
+- [Knip](https://knip.dev/) for finding unused files, exports, and dependencies
 
 ## Config
 

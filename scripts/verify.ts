@@ -1,3 +1,4 @@
+// Runs format check, lint and typecheck. `--changed` scopes format and lint to changed files.
 import { existsSync } from "node:fs";
 import { extname } from "node:path";
 
@@ -15,10 +16,10 @@ const FORMAT_EXTENSIONS = new Set([
 	".yml",
 	".html",
 ]);
-const IGNORED_PREFIXES = [".next/", ".temp/", ".agents/", "out/", "build/", "node_modules/"];
+const IGNORED_PREFIXES = [".next/", ".ref/", ".agents/", "out/", "build/", "node_modules/"];
 const IGNORED_FILES = new Set(["bun.lock", "next-env.d.ts", "skills-lock.json"]);
 
-type CheckTask = {
+type VerifyTask = {
 	name: string;
 	cmd: string[];
 };
@@ -66,7 +67,7 @@ const getChangedFiles = (): string[] => {
 	return [...workingTree].filter((file) => !isIgnoredPath(file) && existsSync(file));
 };
 
-const runTask = (task: CheckTask): { ok: boolean; durationMs: number } => {
+const runTask = (task: VerifyTask): { ok: boolean; durationMs: number } => {
 	const start = performance.now();
 	const proc = Bun.spawnSync(task.cmd, { stdout: "inherit", stderr: "inherit" });
 	return {
@@ -76,7 +77,7 @@ const runTask = (task: CheckTask): { ok: boolean; durationMs: number } => {
 };
 
 const changedOnly = process.argv.includes("--changed");
-const tasks: CheckTask[] = [];
+const tasks: VerifyTask[] = [];
 
 if (changedOnly) {
 	const changedFiles = getChangedFiles();
@@ -97,8 +98,7 @@ if (changedOnly) {
 	tasks.push({ name: "lint", cmd: ["bunx", "oxlint"] });
 }
 
-tasks.push({ name: "typecheck", cmd: ["bun", "check", "--no-script"] });
-tasks.push({ name: "knip", cmd: ["bunx", "knip-bun"] });
+tasks.push({ name: "typecheck", cmd: ["bun", "check"] });
 
 const results: { name: string; ok: boolean; durationMs: number }[] = [];
 

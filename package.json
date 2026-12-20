@@ -20,14 +20,14 @@
 		"build": "next build",
 		"start": "next start",
 		"preview": "next build && next start",
-		"check": "bun scripts/check.ts",
-		"check:changed": "bun scripts/check.ts --changed",
+		"verify": "bun scripts/verify.ts",
+		"verify:changed": "bun scripts/verify.ts --changed",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
-		"typecheck": "bun check --no-script",
+		"typecheck": "bun check",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
-		"knip": "knip-bun",
+		"check:unused": "knip-bun",
 		"generate:icons": "bun scripts/generate-icons.ts"
 	},
 	"dependencies": {

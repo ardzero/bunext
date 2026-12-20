@@ -17,7 +17,7 @@ type UseBlurImageForGeneratedBlur = {
 
 type ImagePlaceholderProps =
 	| {
-			placeholder?: Exclude<ImageProps["placeholder"], "blur"> | "color" | "shimmer";
+			placeholder?: Exclude<ImageProps["placeholder"], "blur"> | "shimmer";
 			blurDataURL?: string;
 	  }
 	| UseBlurImageForGeneratedBlur
@@ -37,9 +37,11 @@ export type BunextImageProps = Omit<
 		height?: number;
 	};
 
-type BunextImagePropsWithDimensions = Omit<BunextImageProps, "width" | "height"> & {
+// Props after Image resolves dimensions and turns presets into values next/image accepts.
+type ResolvedImageProps = Omit<BunextImageProps, "width" | "height" | "placeholder"> & {
 	width: number;
 	height: number;
+	placeholder?: ImageProps["placeholder"];
 };
 
 const cleanSrc = (src: string): string => {
@@ -79,7 +81,7 @@ const resolveDimensions = async (
 	return { width: iw, height: ih };
 };
 
-const Img = ({ src, width, height, alt, ...props }: BunextImagePropsWithDimensions) => {
+const Img = ({ src, width, height, alt, ...props }: ResolvedImageProps) => {
 	const srcStr = toSrcString(src);
 	return (
 		<NextImageComponent
@@ -89,7 +91,7 @@ const Img = ({ src, width, height, alt, ...props }: BunextImagePropsWithDimensio
 			src={typeof src === "string" ? cleanSrc(src) : src}
 			draggable="false"
 			sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-			{...(props as any)}
+			{...props}
 		/>
 	);
 };
@@ -129,19 +131,11 @@ export const Image = async (props: BunextImageProps) => {
 		);
 	}
 	const { width, height } = await resolveDimensions(props);
-	const resolvedProps: BunextImagePropsWithDimensions = {
-		...props,
-		width,
-		height,
-	};
-	if (props.placeholder === "shimmer") {
-		return (
-			<Img
-				{...resolvedProps}
-				placeholder={`data:image/svg+xml;base64,${svgToBase64(shimmer(500, 300))}`}
-				alt={props.alt || ""}
-			/>
-		);
-	}
-	return <Img {...resolvedProps} alt={props.alt || ""} />;
+	const placeholder: ImageProps["placeholder"] =
+		props.placeholder === "shimmer"
+			? `data:image/svg+xml;base64,${svgToBase64(shimmer(500, 300))}`
+			: props.placeholder;
+	return (
+		<Img {...props} width={width} height={height} placeholder={placeholder} alt={props.alt || ""} />
+	);
 };

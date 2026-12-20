@@ -15,7 +15,7 @@
 		"build/**",
 		"packages/*/dist/**",
 		"next-env.d.ts",
-		".temp/**",
+		".ref/**",
 		".agents/**",
 		"skills-lock.json",
 		"bun.lock",
