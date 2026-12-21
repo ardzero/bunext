@@ -27,6 +27,15 @@ The rest of this document is meant to help you navigate the codebase and make ch
 - Run `bun run build` when changing Next.js config, dependencies, layouts, routes, or assets.
 - Auto-fix formatting and lint with `bun run format` and `bun run lint:fix`.
 
+## Pull requests
+
+- Never make a PR unless the developer explicitly asks you to do so.
+- Conventional commit titles, plain language: `fix(palette): new searches no longer spike CPU`.
+- Body: the problem in a sentence or two, then how you fixed it. In Verification, list your proof (including perf charts or captures).
+- UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub, never commit PR-only screenshots or assets.
+- When babysitting: call `watch_pull_request` and end your turn. Do not poll or sleep. Verify each bot finding against the source, fix real ones, dismiss false positives with a written reason. Stay quiet when nothing is new; stop when bots are green on the latest commit.
+- Do not commit implementation plans, research notes, or agent scratch files (keep temporary material outside the worktree).
+
 ## Where code lives
 
 - `src/app/` holds Next.js App Router routes.
@@ -51,7 +60,6 @@ The rest of this document is meant to help you navigate the codebase and make ch
 - Build accessibility in by default (`aria-label`, keyboard handlers, focusable controls where not already handled by the headless ui).
 - Skip comments that restate the code. Write a short comment only for a constraint, quirk, or non-obvious invariant.
 - Keep `src/components/ui/` owning base primitive styles instead of restyling primitives from scratch at call sites.
-- Never open a PR unless explicitly asked.
 - If a rule here fights the task in front of you, say so loudly and get sign-off before breaking it.
 
 ## Using reference GitHub repo links
