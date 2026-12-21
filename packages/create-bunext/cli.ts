@@ -17,7 +17,7 @@ const PATHS_TO_REMOVE: string[] = [
 	"packages",
 	".github",
 	"MAINTAINERS.md",
-	"docs/bauth-drizzle-handoff.md",
+	"docs",
 	"src/app/(index)/docs",
 	"src/components/docs",
 ];
@@ -225,6 +225,7 @@ const argv = yargs(hideBin(process.argv))
 	.help(false)
 	.version(false)
 	.option("y", {
+		alias: "yes",
 		type: "boolean",
 		description: "Skip all prompts and use defaults (install deps, init git)",
 		default: false,
@@ -457,7 +458,7 @@ async function main(): Promise<void> {
 				try {
 					const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf-8"));
 					packageJson.name = slugifyPackageName(nameForPackage);
-					writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2) + "\n");
+					writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, "\t") + "\n");
 				} catch {
 					// ignore
 				}
@@ -492,11 +493,9 @@ async function main(): Promise<void> {
 	p.log.info(`Detected package manager: ${packageManager}`);
 
 	// Install dependencies
-	let shouldInstall = argv.install;
+	let shouldInstall = argv.install ?? (argv.y ? true : undefined);
 
-	if (argv.y) {
-		shouldInstall = true;
-	} else if (shouldInstall === undefined) {
+	if (shouldInstall === undefined) {
 		const installResponse = await p.confirm({
 			message: "Install dependencies?",
 			initialValue: true,
@@ -564,11 +563,9 @@ async function main(): Promise<void> {
 	}
 
 	// Git initialization
-	let shouldInitGit = argv.git;
+	let shouldInitGit = argv.git ?? (argv.y ? true : undefined);
 
-	if (argv.y) {
-		shouldInitGit = true;
-	} else if (shouldInitGit === undefined) {
+	if (shouldInitGit === undefined) {
 		const gitResponse = await p.confirm({
 			message: "Initialize a new git repository?",
 			initialValue: true,
