@@ -24,7 +24,7 @@
 		"verify:changed": "bun scripts/verify.ts --changed",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
-		"typecheck": "bun check",
+		"typecheck": "next typegen && bun check",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"check:unused": "knip-bun",

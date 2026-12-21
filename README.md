@@ -83,7 +83,7 @@ npm run dev
 | `bun run verify:changed` | Same as `verify`, scoped to changed files     |
 | `bun run lint`           | Run Oxlint                                    |
 | `bun run lint:fix`       | Run Oxlint with auto-fix                      |
-| `bun run typecheck`      | Run type checking (`bun check`)               |
+| `bun run typecheck`      | Generate route types, then run `bun check`    |
 | `bun run format`         | Run Oxfmt to format code                      |
 | `bun run format:check`   | Check code formatting with Oxfmt              |
 | `bun run check:unused`   | Find unused files, exports, and dependencies  |

@@ -98,7 +98,7 @@ if (changedOnly) {
 	tasks.push({ name: "lint", cmd: ["bunx", "oxlint"] });
 }
 
-tasks.push({ name: "typecheck", cmd: ["bun", "check"] });
+tasks.push({ name: "typecheck", cmd: ["bun", "run", "typecheck"] });
 
 const results: { name: string; ok: boolean; durationMs: number }[] = [];
 

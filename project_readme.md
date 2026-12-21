@@ -42,7 +42,7 @@ npm run dev
 | `bun run verify:changed` | Same as `verify`, but format and lint only changed files |
 | `bun run format`         | Format files with Oxfmt                                  |
 | `bun run lint`           | Lint files with Oxlint (`lint:fix` to auto-fix)          |
-| `bun run typecheck`      | Type check with `bun check`                              |
+| `bun run typecheck`      | Generate route types, then run `bun check`               |
 | `bun run check:unused`   | Check for unused files, exports, and dependencies        |
 
 > just replace `bun` with `npm` if you're using npm

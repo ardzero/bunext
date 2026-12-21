@@ -22,7 +22,7 @@ The rest of this document is meant to help you navigate the codebase and make ch
 
 ## Verifying
 
-- Before handing back or pushing, run `bun run verify` (runs `oxfmt --check`, `oxlint`, and `bun check`). Use `bun run verify:changed` for a faster loop while iterating (format and lint only the changed files).
+- Before handing back or pushing, run `bun run verify` (runs `oxfmt --check`, `oxlint`, and `next typegen && bun check`). Use `bun run verify:changed` for a faster loop while iterating (format and lint only the changed files).
 - Run `bun run check:unused` (knip) after removing or moving code.
 - Run `bun run build` when changing Next.js config, dependencies, layouts, routes, or assets.
 - Auto-fix formatting and lint with `bun run format` and `bun run lint:fix`.
@@ -37,7 +37,7 @@ The rest of this document is meant to help you navigate the codebase and make ch
 
 ## Taste
 
-- Use `bun` as the package manager and `bun check` for typechecking.
+- Use `bun` as the package manager and `bun run typecheck` for typechecking (it regenerates route types first, so types left over from another branch do not fail it).
 - Inferred types over redundant annotations. `any` is the enemy (`typescript/no-explicit-any` enforces this).
 - Follow the DRY principle (Don't Repeat Yourself).
 - Use early returns to keep control flow flat.
