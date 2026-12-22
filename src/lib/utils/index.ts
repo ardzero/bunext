@@ -1,10 +1,7 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
 import { siteData } from "../data/siteData";
 
-export function cn(...inputs: ClassValue[]) {
-	return twMerge(clsx(inputs));
-}
+// Joins class names (like clsx) and resolves Tailwind conflicts (like tailwind-merge).
+export { cn } from "cn";
 export const isSSR = typeof window === "undefined";
 
 export const getPlaceholder = (width: number, height: number) =>
