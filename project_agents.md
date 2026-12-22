@@ -40,6 +40,7 @@ The rest of this document is meant to help you navigate the codebase and make ch
 
 - `src/app/` holds Next.js App Router routes.
 - `src/components/ui/` holds shadcn primitives; `src/components/utils/` holds reusable custom utilities (image, metadata, JSON-LD, feature flags, etc.).
+- `src/lib/env.ts` holds the validated server env schema.
 - `src/lib/data/siteData.ts` holds site metadata, icons, and social defaults. Use this when editing site-wide metadata/ogimage.
 - `src/actions/` holds server actions, `src/hooks/` React hooks, `src/lib/utils/` shared helpers, `src/types/` shared types.
 - `scripts/` holds local dev-only scripts that devs run locally or at build time only once.
@@ -47,6 +48,7 @@ The rest of this document is meant to help you navigate the codebase and make ch
 ## Taste
 
 - Use `bun` as the package manager and `bun run typecheck` for typechecking (it regenerates route types first, so types left over from another branch do not fail it).
+- Add new env vars to `src/lib/env.ts` and `.env.example` together, and read server env through `env` from `@/lib/env`, not `process.env`. Client code reads `process.env.NEXT_PUBLIC_*` directly (Next.js inlines only literal accesses). A missing or malformed var stops the server at startup with its name.
 - Inferred types over redundant annotations. `any` is the enemy (`typescript/no-explicit-any` enforces this).
 - Follow the DRY principle (Don't Repeat Yourself).
 - Use early returns to keep control flow flat.
