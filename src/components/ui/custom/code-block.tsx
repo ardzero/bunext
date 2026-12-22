@@ -29,15 +29,14 @@ const CODE_BLOCK_THEME = {
 	},
 } as const;
 
-// Line-marker colors as CSS `light-dark()` values. They resolve against the
-// block's `color-scheme` (set from the `.dark` class), so server and client
-// render the same style and theme switches need no re-render.
+// Line-marker colors for both themes as static CSS vars (`--cb-highlight-bg-light`,
+// `--cb-highlight-bg-dark`, ...). The `dark:` classes below pick one, so server and
+// client render the same style in every browser and theme switches need no re-render.
 const lineColorVars = Object.fromEntries(
-	Object.entries(CODE_BLOCK_THEME.lineColors).flatMap(([marker, { light, dark }]) =>
-		(["bg", "border", "text"] as const).map((prop) => [
-			`--cb-${marker}-${prop}`,
-			`light-dark(${light[prop]}, ${dark[prop]})`,
-		]),
+	Object.entries(CODE_BLOCK_THEME.lineColors).flatMap(([marker, schemes]) =>
+		Object.entries(schemes).flatMap(([scheme, colors]) =>
+			Object.entries(colors).map(([prop, value]) => [`--cb-${marker}-${prop}-${scheme}`, value]),
+		),
 	),
 ) as React.CSSProperties;
 
@@ -142,7 +141,6 @@ export function CodeBlock({
 						light: CODE_BLOCK_THEME.shiki.light,
 						dark: CODE_BLOCK_THEME.shiki.dark,
 					},
-					defaultColor: "light-dark()",
 					structure: "classic",
 					transformers: transformer ? [transformer] : [],
 				}),
@@ -187,7 +185,7 @@ export function CodeBlock({
 	return (
 		<div
 			className={cn(
-				"code-block relative overflow-hidden rounded-lg border border-border bg-card text-[13px] scheme-light shadow-sm dark:scheme-dark",
+				"code-block relative overflow-hidden rounded-lg border border-border bg-card text-[13px] shadow-sm",
 				className,
 			)}
 			data-slot="code-block"
@@ -216,7 +214,11 @@ export function CodeBlock({
 					className={cn(
 						// pre/code resets
 						"[&_pre]:m-0 [&_pre]:rounded-none [&_pre]:border-0 [&_pre]:px-0 [&_pre]:py-2",
-						!useShikiBg && "[&_code]:bg-transparent! [&_pre]:bg-transparent!",
+						// Shiki inlines light colors and puts dark ones in --shiki-dark vars
+						"dark:[&_.shiki]:text-(--shiki-dark)! dark:[&_.shiki_span]:text-(--shiki-dark)!",
+						useShikiBg
+							? "dark:[&_.shiki]:bg-(--shiki-dark-bg)!"
+							: "[&_code]:bg-transparent! [&_pre]:bg-transparent!",
 						"[&_code]:block [&_code]:w-fit [&_code]:min-w-full [&_code]:font-mono",
 						// .line base — compact line spacing (Geist-like)
 						"[&_.line]:min-h-[1.05em] [&_.line]:items-center [&_.line]:pr-4 [&_.line]:leading-[1.05em]",
@@ -229,9 +231,15 @@ export function CodeBlock({
 						],
 						!effectiveShowLineNumbers && "[&_.line]:pl-4",
 						// line markers (colors from CSS vars set below)
-						"[&_.highlighted]:relative [&_.highlighted]:bg-(--cb-highlight-bg) [&_.highlighted]:before:border-l-2 [&_.highlighted]:before:border-(--cb-highlight-border) [&_.highlighted]:before:text-(--cb-highlight-text)",
-						"[&_.added]:relative [&_.added]:bg-(--cb-added-bg) [&_.added]:before:border-l-2 [&_.added]:before:border-(--cb-added-border) [&_.added]:before:text-(--cb-added-text)",
-						"[&_.removed]:relative [&_.removed]:bg-(--cb-removed-bg) [&_.removed]:before:border-l-2 [&_.removed]:before:border-(--cb-removed-border) [&_.removed]:before:text-(--cb-removed-text)",
+						"[&_.highlighted]:relative [&_.highlighted]:before:border-l-2",
+						"[&_.highlighted]:bg-(--cb-highlight-bg-light) [&_.highlighted]:before:border-(--cb-highlight-border-light) [&_.highlighted]:before:text-(--cb-highlight-text-light)",
+						"dark:[&_.highlighted]:bg-(--cb-highlight-bg-dark) dark:[&_.highlighted]:before:border-(--cb-highlight-border-dark) dark:[&_.highlighted]:before:text-(--cb-highlight-text-dark)",
+						"[&_.added]:relative [&_.added]:before:border-l-2",
+						"[&_.added]:bg-(--cb-added-bg-light) [&_.added]:before:border-(--cb-added-border-light) [&_.added]:before:text-(--cb-added-text-light)",
+						"dark:[&_.added]:bg-(--cb-added-bg-dark) dark:[&_.added]:before:border-(--cb-added-border-dark) dark:[&_.added]:before:text-(--cb-added-text-dark)",
+						"[&_.removed]:relative [&_.removed]:before:border-l-2",
+						"[&_.removed]:bg-(--cb-removed-bg-light) [&_.removed]:before:border-(--cb-removed-border-light) [&_.removed]:before:text-(--cb-removed-text-light)",
+						"dark:[&_.removed]:bg-(--cb-removed-bg-dark) dark:[&_.removed]:before:border-(--cb-removed-border-dark) dark:[&_.removed]:before:text-(--cb-removed-text-dark)",
 					)}
 					style={lineColorVars}
 					dangerouslySetInnerHTML={{ __html: fallbackHtml }}
