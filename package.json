@@ -28,6 +28,7 @@
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"check:unused": "knip-bun",
+		"shot": "bun scripts/shot.ts",
 		"generate:icons": "bun scripts/generate-icons.ts"
 	},
 	"dependencies": {
@@ -65,6 +66,7 @@
 		"knip": "^6.56.2",
 		"oxfmt": "^0.83.0",
 		"oxlint": "^1.98.0",
+		"playwright-core": "^1.66.1",
 		"tailwindcss": "^4.3.5",
 		"tailwindcss-motion": "^1.1.1",
 		"typescript": "npm:@typescript/typescript6@^6.0.2"

@@ -31,6 +31,7 @@
 .DS_Store
 *.pem
 /.ref/
+/.shots/
 
 # debug
 npm-debug.log*

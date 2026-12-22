@@ -44,6 +44,7 @@ npm run dev
 | `bun run lint`           | Lint files with Oxlint (`lint:fix` to auto-fix)          |
 | `bun run typecheck`      | Generate route types, then run `bun check`               |
 | `bun run check:unused`   | Check for unused files, exports, and dependencies        |
+| `bun run shot /route`    | Screenshot a route (mobile + desktop) and report errors  |
 
 > just replace `bun` with `npm` if you're using npm
 

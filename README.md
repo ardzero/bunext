@@ -87,6 +87,7 @@ npm run dev
 | `bun run format`         | Run Oxfmt to format code                      |
 | `bun run format:check`   | Check code formatting with Oxfmt              |
 | `bun run check:unused`   | Find unused files, exports, and dependencies  |
+| `bun run shot /route`    | Screenshot a route and report page errors     |
 
 > Just replace `bun` with `npm` if you're using npm
 
