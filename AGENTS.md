@@ -45,7 +45,7 @@ The rest of this document is meant to help you navigate the codebase and make ch
 ## Commits and pull requests
 
 - Never make a PR unless the developer explicitly asks you to do so.
-- if you're on a feature branch Commit finished work without asking make a open PR has all things from that feature branc unless developer explcitly ask to not add it.
+- if you're on a feature branch Commit finished work without asking. also make sure if there's an open PR, it has all the latest commits from that feature branch unless developer explcitly ask to not add it.
 - Conventional commit titles, plain language: `fix(palette): new searches no longer spike CPU`.
 - Body: the problem in a sentence or two, then how you fixed it. In Verification, list your proof (including perf charts or captures).
 - UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub, never commit PR-only screenshots or assets.
