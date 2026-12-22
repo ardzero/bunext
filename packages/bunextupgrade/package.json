@@ -45,7 +45,7 @@
 		"boilerplate"
 	],
 	"devDependencies": {
-		"@types/bun": "^1.4.5",
+		"@types/bun": "^1.5.0",
 		"@clack/prompts": "^1.9.0",
 		"@types/node": "^26.6.12",
 		"@types/yargs": "^17.0.35",
