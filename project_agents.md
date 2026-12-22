@@ -1,6 +1,6 @@
 # ?{project-name}
 
-<!-- Describe what this app does, who it is for -->
+<!-- Describe what this app does, who it is for. If it's a demo project, say so here (see "Auth and database"). -->
 
 ## What makes it special?
 
@@ -79,6 +79,7 @@ The rest of this document is meant to help you navigate the codebase and make ch
 - Redirect targets from the URL (`returnTo`) must go through `safeRedirect()` on the server before they are used.
 - Never hand-edit `src/lib/db/schema/auth.ts`. Change the Better Auth config, run `bun run auth:generate`, then `bun run db:generate`.
 - Domain tables go in `src/lib/db/schema/app.ts`; commit the generated migrations in `drizzle/`.
+- If the top of this file says this is a demo project, the developer has given explicit permission to run any database migrations you need (`bun run db:migrate`) against the configured database. Never delete the database outright. Otherwise, ask before migrating any database that isn't local.
 - Only `src/lib/db/index.ts` imports the database driver (`postgres`). Everything else imports `db` from `@/lib/db` (`scripts/setup.ts` is the exception: it runs before the env is complete).
 - Read env through `@/lib/env` (zod-validated, server-only). Add new variables there and to `.env.example`.
 - Roles live in `src/lib/auth/roles.ts`; give a new role permissions in `rolePermissions` in `src/lib/auth/auth.ts`.
