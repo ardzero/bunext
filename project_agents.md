@@ -20,6 +20,10 @@ The rest of this document is meant to help you navigate the codebase and make ch
 - Prefer static pre-rendering, build-time image optimization, caching, and small payloads over runtime server work unless a feature truly needs it.
 - Guard against spam, DDoS, and abuse on any public endpoint or server-backed feature: never expose open proxies or unrestricted remote image optimization (strictly allowlist `images.remotePatterns` if remote optimization is needed), validate and bound request inputs/sizes, and put rate limiting or bot protection on any route handler, server action, or form that triggers functions, emails, or DB writes.
 
+## Design rules
+
+<!-- The page or component to copy for new UI, spacing scale, shared styles to reuse (panels, menus, cards), copy tone. Agents follow this instead of guessing. -->
+
 ## Verifying
 
 - Before handing back or pushing, run `bun run verify` (runs `oxfmt --check`, `oxlint`, and `next typegen && bun check`). Use `bun run verify:changed` for a faster loop while iterating (format and lint only the changed files).
@@ -29,9 +33,10 @@ The rest of this document is meant to help you navigate the codebase and make ch
 - Run `bun run build` when changing Next.js config, dependencies, layouts, routes, or assets.
 - Auto-fix formatting and lint with `bun run format` and `bun run lint:fix`.
 
-## Pull requests
+## Commits and pull requests
 
 - Never make a PR unless the developer explicitly asks you to do so.
+- Commit finished work to your feature branch without asking; if you are on `main`, create a branch first. Push and open PRs only when asked.
 - Conventional commit titles, plain language: `fix(palette): new searches no longer spike CPU`.
 - Body: the problem in a sentence or two, then how you fixed it. In Verification, list your proof (including perf charts or captures).
 - UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub, never commit PR-only screenshots or assets.
