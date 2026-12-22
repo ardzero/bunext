@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useTheme } from "next-themes";
 import type { ShikiTransformer } from "shiki";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/components/utils/copy";
@@ -29,6 +28,18 @@ const CODE_BLOCK_THEME = {
 		},
 	},
 } as const;
+
+// Line-marker colors as CSS `light-dark()` values. They resolve against the
+// block's `color-scheme` (set from the `.dark` class), so server and client
+// render the same style and theme switches need no re-render.
+const lineColorVars = Object.fromEntries(
+	Object.entries(CODE_BLOCK_THEME.lineColors).flatMap(([marker, { light, dark }]) =>
+		(["bg", "border", "text"] as const).map((prop) => [
+			`--cb-${marker}-${prop}`,
+			`light-dark(${light[prop]}, ${dark[prop]})`,
+		]),
+	),
+) as React.CSSProperties;
 
 type CodeBlockProps = {
 	code: string;
@@ -102,8 +113,6 @@ export function CodeBlock({
 }: CodeBlockProps) {
 	const [html, setHtml] = useState<string>("");
 	const [loaded, setLoaded] = useState(false);
-	const { resolvedTheme } = useTheme();
-	const colorScheme = resolvedTheme === "light" ? "light" : "dark";
 
 	const lineCount = code.trim().split(/\r?\n/).length;
 	const effectiveShowLineNumbers = showLineNumbers && lineCount > 1;
@@ -133,7 +142,7 @@ export function CodeBlock({
 						light: CODE_BLOCK_THEME.shiki.light,
 						dark: CODE_BLOCK_THEME.shiki.dark,
 					},
-					defaultColor: colorScheme,
+					defaultColor: "light-dark()",
 					structure: "classic",
 					transformers: transformer ? [transformer] : [],
 				}),
@@ -159,7 +168,7 @@ export function CodeBlock({
 		return () => {
 			cancelled = true;
 		};
-	}, [code, language, transformer, colorScheme, highlightLines, addedLines, removedLines]);
+	}, [code, language, transformer, highlightLines, addedLines, removedLines]);
 
 	const initialFallbackHtml = useMemo(
 		() =>
@@ -178,7 +187,7 @@ export function CodeBlock({
 	return (
 		<div
 			className={cn(
-				"code-block relative overflow-hidden rounded-lg border border-border bg-card text-[13px] shadow-sm",
+				"code-block relative overflow-hidden rounded-lg border border-border bg-card text-[13px] scheme-light shadow-sm dark:scheme-dark",
 				className,
 			)}
 			data-slot="code-block"
@@ -220,23 +229,11 @@ export function CodeBlock({
 						],
 						!effectiveShowLineNumbers && "[&_.line]:pl-4",
 						// line markers (colors from CSS vars set below)
-						"[&_.highlighted]:relative [&_.highlighted]:bg-(--cb-hl-bg) [&_.highlighted]:before:border-l-2 [&_.highlighted]:before:border-(--cb-hl-border) [&_.highlighted]:before:text-(--cb-hl-text)",
-						"[&_.added]:relative [&_.added]:bg-(--cb-add-bg) [&_.added]:before:border-l-2 [&_.added]:before:border-(--cb-add-border) [&_.added]:before:text-(--cb-add-text)",
-						"[&_.removed]:relative [&_.removed]:bg-(--cb-rem-bg) [&_.removed]:before:border-l-2 [&_.removed]:before:border-(--cb-rem-border) [&_.removed]:before:text-(--cb-rem-text)",
+						"[&_.highlighted]:relative [&_.highlighted]:bg-(--cb-highlight-bg) [&_.highlighted]:before:border-l-2 [&_.highlighted]:before:border-(--cb-highlight-border) [&_.highlighted]:before:text-(--cb-highlight-text)",
+						"[&_.added]:relative [&_.added]:bg-(--cb-added-bg) [&_.added]:before:border-l-2 [&_.added]:before:border-(--cb-added-border) [&_.added]:before:text-(--cb-added-text)",
+						"[&_.removed]:relative [&_.removed]:bg-(--cb-removed-bg) [&_.removed]:before:border-l-2 [&_.removed]:before:border-(--cb-removed-border) [&_.removed]:before:text-(--cb-removed-text)",
 					)}
-					style={
-						{
-							"--cb-hl-bg": CODE_BLOCK_THEME.lineColors.highlight[colorScheme].bg,
-							"--cb-hl-border": CODE_BLOCK_THEME.lineColors.highlight[colorScheme].border,
-							"--cb-hl-text": CODE_BLOCK_THEME.lineColors.highlight[colorScheme].text,
-							"--cb-add-bg": CODE_BLOCK_THEME.lineColors.added[colorScheme].bg,
-							"--cb-add-border": CODE_BLOCK_THEME.lineColors.added[colorScheme].border,
-							"--cb-add-text": CODE_BLOCK_THEME.lineColors.added[colorScheme].text,
-							"--cb-rem-bg": CODE_BLOCK_THEME.lineColors.removed[colorScheme].bg,
-							"--cb-rem-border": CODE_BLOCK_THEME.lineColors.removed[colorScheme].border,
-							"--cb-rem-text": CODE_BLOCK_THEME.lineColors.removed[colorScheme].text,
-						} as React.CSSProperties
-					}
+					style={lineColorVars}
 					dangerouslySetInnerHTML={{ __html: fallbackHtml }}
 				/>
 			</div>
