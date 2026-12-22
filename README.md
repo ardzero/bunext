@@ -76,6 +76,7 @@ npm run dev
 | Command                  | Action                                        |
 | :----------------------- | :-------------------------------------------- |
 | `bun run dev`            | Starts local dev server at `localhost:3000`   |
+| `bun run dev:stop`       | Stop this project's dev and start servers     |
 | `bun run build`          | Build your production app to `./.next/`       |
 | `bun run start`          | Start the production server (run after build) |
 | `bun run preview`        | Build and start production server locally     |
@@ -87,6 +88,7 @@ npm run dev
 | `bun run format`         | Run Oxfmt to format code                      |
 | `bun run format:check`   | Check code formatting with Oxfmt              |
 | `bun run check:unused`   | Find unused files, exports, and dependencies  |
+| `bun run shot /route`    | Screenshot a route and report page errors     |
 
 > Just replace `bun` with `npm` if you're using npm
 

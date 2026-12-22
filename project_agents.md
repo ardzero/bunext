@@ -20,17 +20,24 @@ The rest of this document is meant to help you navigate the codebase and make ch
 - Prefer static pre-rendering, build-time image optimization, caching, and small payloads over runtime server work unless a feature truly needs it.
 - Guard against spam, DDoS, and abuse on any public endpoint or server-backed feature: never expose open proxies or unrestricted remote image optimization (strictly allowlist `images.remotePatterns` if remote optimization is needed), validate and bound request inputs/sizes, and put rate limiting or bot protection on any route handler, server action, or form that triggers functions, emails, or DB writes.
 
+## Design rules
+
+<!-- The page or component to copy for new UI, spacing scale, shared styles to reuse (panels, menus, cards), copy tone. Agents follow this instead of guessing. -->
+
 ## Verifying
 
 - Before handing back or pushing, run `bun run verify` (runs `oxfmt --check`, `oxlint`, and `next typegen && bun check`). Use `bun run verify:changed` for a faster loop while iterating (format and lint only the changed files).
 - Run `bun run check:unused` (knip) after removing or moving code.
 - Run `bun run test` when touching auth, database, or env code.
+- For UI changes, look before you hand back: with `bun run dev` running, `bun run shot /route` saves mobile and desktop screenshots to `.shots/` and prints the HTTP status and any console or hydration errors. Read the images, fix what's off, then shoot again. Add `--dark` for dark mode and `--base` for another port.
+- Stop the dev servers you started with `bun run dev:stop` (it kills the whole `next` process tree for this project, so a stale server can't answer for new code).
 - Run `bun run build` when changing Next.js config, dependencies, layouts, routes, or assets.
 - Auto-fix formatting and lint with `bun run format` and `bun run lint:fix`.
 
-## Pull requests
+## Commits and pull requests
 
 - Never make a PR unless the developer explicitly asks you to do so.
+- Commit finished work to your feature branch without asking; if you are on `main`, create a branch first. Push and open PRs only when asked.
 - Conventional commit titles, plain language: `fix(palette): new searches no longer spike CPU`.
 - Body: the problem in a sentence or two, then how you fixed it. In Verification, list your proof (including perf charts or captures).
 - UI changes need before/after images; motion or timing needs a short video. Upload PR evidence to GitHub, never commit PR-only screenshots or assets.
@@ -41,6 +48,7 @@ The rest of this document is meant to help you navigate the codebase and make ch
 
 - `src/app/` holds Next.js App Router routes.
 - `src/components/ui/` holds shadcn primitives; `src/components/utils/` holds reusable custom utilities (image, metadata, JSON-LD, feature flags, etc.).
+- `src/lib/env.ts` holds the validated server env schema.
 - `src/lib/data/siteData.ts` holds site metadata, icons, and social defaults. Use this when editing site-wide metadata/ogimage.
 - `src/actions/` holds server actions, `src/hooks/` React hooks, `src/lib/utils/` shared helpers, `src/types/` shared types.
 - `scripts/` holds local dev-only scripts that devs run locally or at build time only once.
@@ -48,6 +56,7 @@ The rest of this document is meant to help you navigate the codebase and make ch
 ## Taste
 
 - Use `bun` as the package manager and `bun run typecheck` for typechecking (it regenerates route types first, so types left over from another branch do not fail it).
+- Add new env vars to `src/lib/env.ts` and `.env.example` together, and read server env through `env` from `@/lib/env`, not `process.env`. Client code reads `process.env.NEXT_PUBLIC_*` directly (Next.js inlines only literal accesses). A missing or malformed var stops the server at startup with its name.
 - Inferred types over redundant annotations. `any` is the enemy (`typescript/no-explicit-any` enforces this).
 - Follow the DRY principle (Don't Repeat Yourself).
 - Use early returns to keep control flow flat.

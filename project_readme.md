@@ -25,6 +25,7 @@ Open [localhost:3000](http://localhost:3000), create an account, and you're in. 
 | Command                  | Action                                                             |
 | :----------------------- | :----------------------------------------------------------------- |
 | `bun run dev`            | Start the dev server at `localhost:3000`                           |
+| `bun run dev:stop`       | Stop this project's dev and start servers                          |
 | `bun run build`          | Production build                                                   |
 | `bun run start`          | Serve the production build                                         |
 | `bun run setup`          | Create `.env.local`, generate the secret, check the DB, migrate    |
@@ -41,6 +42,7 @@ Open [localhost:3000](http://localhost:3000), create an account, and you're in. 
 | `bun run lint`           | Lint files with Oxlint (`lint:fix` to auto-fix)                    |
 | `bun run typecheck`      | Generate route types, then run `bun check`                         |
 | `bun run check:unused`   | Check for unused files, exports, and dependencies                  |
+| `bun run shot /route`    | Screenshot a route (mobile + desktop) and report errors            |
 
 ## Environment variables
 

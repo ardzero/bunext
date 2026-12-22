@@ -17,6 +17,7 @@
 	"scripts": {
 		"clean": "rm -rf .next",
 		"dev": "next dev",
+		"dev:stop": "bun scripts/dev-stop.ts",
 		"build": "next build",
 		"start": "next start",
 		"preview": "next build && next start",
@@ -36,7 +37,8 @@
 		"setup:vercel": "bun scripts/setup-vercel.ts",
 		"seed:admin": "bun --conditions=react-server scripts/seed-admin.ts",
 		"generate:icons": "bun scripts/generate-icons.ts",
-		"check:unused": "knip-bun"
+		"check:unused": "knip-bun",
+		"shot": "bun scripts/shot.ts"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
@@ -81,6 +83,7 @@
 		"knip": "^6.56.2",
 		"oxfmt": "^0.83.0",
 		"oxlint": "^1.98.0",
+		"playwright-core": "^1.66.1",
 		"tailwindcss": "^4.3.5",
 		"tailwindcss-motion": "^1.1.1",
 		"typescript": "npm:@typescript/typescript6@^6.0.2"

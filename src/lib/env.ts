@@ -1,6 +1,11 @@
 import "server-only";
 import { z } from "zod";
 
+// Server env, validated once at startup (see src/instrumentation-node.ts).
+// Add every new variable here and to .env.example, then read it through `env`.
+// Client code still reads `process.env.NEXT_PUBLIC_*` directly: Next.js only
+// inlines literal accesses, so those are checked here but not exported for the client.
+
 // `next build` evaluates server modules while collecting page data, without
 // needing runtime secrets. Runtime requirements are enforced everywhere else.
 export const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
@@ -45,6 +50,7 @@ const authURLSchema = isRuntimeProduction
 
 const envSchema = z.object({
 	NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+	NEXT_PUBLIC_SITE_URL: z.url().optional(),
 	BETTER_AUTH_SECRET: secretSchema,
 	BETTER_AUTH_URL: authURLSchema,
 	// set by Vercel; used when BETTER_AUTH_URL is not set
