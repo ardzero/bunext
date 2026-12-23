@@ -36,7 +36,7 @@ The rest of this document is meant to help you navigate the codebase and make ch
 - Before handing back or pushing, run `bun run verify` (runs `oxfmt --check`, `oxlint`, and `next typegen && bun check`). Use `bun run verify:changed` for a faster loop while iterating (format and lint only the changed files).
 - Run `bun run check:unused` (knip) after removing or moving code.
 - Run `bun run test` when touching auth, database, or env code.
-- For UI changes, look before you hand back: with `bun run dev` running, `bun run shot /route` saves mobile and desktop screenshots to `.shots/` and prints the HTTP status and any console or hydration errors. Read the images, fix what's off, then shoot again. Add `--dark` for dark mode and `--base` for another port.
+- For UI changes, look before you hand back: with `bun run dev` running, `bun run shot /route` saves mobile and desktop screenshots to `.shots/` and prints the HTTP status and any console or hydration errors. Read the images, fix what's off, then shoot again. Add `--dark` for dark mode, `--base` for another port, and `--as <role>` to shoot signed in as that role's `bun run seed:dev` account. A route that redirects is reported with where it landed.
 - Stop the dev servers you started with `bun run dev:stop` (it kills the whole `next` process tree for this project, so a stale server can't answer for new code).
 - Run `bun run build` when changing Next.js config, dependencies, layouts, routes, or assets.
 - When touching `packages/create-bunext/` or `packages/bunextupgrade/`, also run `bun run --cwd packages/<name> typecheck && bun run --cwd packages/<name> build`.
