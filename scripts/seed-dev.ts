@@ -6,13 +6,12 @@
 import { eq } from "drizzle-orm";
 import { parseArgs } from "node:util";
 import { auth } from "@/lib/auth/auth";
-import { ROLES } from "@/lib/auth/roles";
+import { ROLES, type Role } from "@/lib/auth/roles";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { isLocalDatabaseUrl } from "./lib/local-db";
-
-const DEFAULT_PASSWORD = "password1234";
+import { DEFAULT_SEED_PASSWORD, seedEmail, seedPassword as password } from "./lib/seed-accounts";
 
 const { values } = parseArgs({ options: { remote: { type: "boolean", default: false } } });
 
@@ -29,10 +28,8 @@ if (!values.remote && !isLocalDatabaseUrl(env.DATABASE_URL)) {
 	);
 }
 
-const password = env.SEED_PASSWORD ?? DEFAULT_PASSWORD;
-
-const seedAccount = async (role: (typeof ROLES)[number]) => {
-	const email = `${role}@example.test`;
+const seedAccount = async (role: Role) => {
+	const email = seedEmail(role);
 	const [existing] = await db
 		.select({ id: user.id })
 		.from(user)
@@ -57,5 +54,7 @@ const seedAccount = async (role: (typeof ROLES)[number]) => {
 };
 
 for (const role of ROLES) console.info(await seedAccount(role));
-console.info(`password: ${env.SEED_PASSWORD ? "SEED_PASSWORD from .env.local" : DEFAULT_PASSWORD}`);
+console.info(
+	`password: ${env.SEED_PASSWORD ? "SEED_PASSWORD from .env.local" : DEFAULT_SEED_PASSWORD}`,
+);
 process.exit(0);

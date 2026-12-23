@@ -22,28 +22,29 @@ Open [localhost:3000](http://localhost:3000), create an account, and you're in. 
 
 #### Command list
 
-| Command                  | Action                                                             |
-| :----------------------- | :----------------------------------------------------------------- |
-| `bun run dev`            | Start the dev server at `localhost:3000`                           |
-| `bun run dev:stop`       | Stop this project's dev and start servers                          |
-| `bun run build`          | Production build                                                   |
-| `bun run start`          | Serve the production build                                         |
-| `bun run setup`          | Create `.env.local`, generate the secret, check the DB, migrate    |
-| `bun run setup:vercel`   | Push the secret, database and mail settings to Vercel; migrate     |
-| `bun run db:generate`    | Create a migration from schema changes in `src/lib/db/schema`      |
-| `bun run db:migrate`     | Apply pending migrations                                           |
-| `bun run db:studio`      | Browse the database with Drizzle Studio                            |
-| `bun run auth:generate`  | Regenerate `src/lib/db/schema/auth.ts` after changing auth plugins |
-| `bun run seed:admin`     | Promote the user with `ADMIN_EMAIL` to admin                       |
-| `bun run seed:dev`       | Create `<role>@example.test` dev accounts (local DB only)          |
-| `bun run test`           | Run the tests (loads `.env.local`; bare `bun test` does not work)  |
-| `bun run verify`         | Format check, lint, and typecheck in one command                   |
-| `bun run verify:changed` | Same as `verify`, but format and lint only changed files           |
-| `bun run format`         | Format files with Oxfmt                                            |
-| `bun run lint`           | Lint files with Oxlint (`lint:fix` to auto-fix)                    |
-| `bun run typecheck`      | Generate route types, then run `bun check`                         |
-| `bun run check:unused`   | Check for unused files, exports, and dependencies                  |
-| `bun run shot /route`    | Screenshot a route (mobile + desktop) and report errors            |
+| Command                          | Action                                                             |
+| :------------------------------- | :----------------------------------------------------------------- |
+| `bun run dev`                    | Start the dev server at `localhost:3000`                           |
+| `bun run dev:stop`               | Stop this project's dev and start servers                          |
+| `bun run build`                  | Production build                                                   |
+| `bun run start`                  | Serve the production build                                         |
+| `bun run setup`                  | Create `.env.local`, generate the secret, check the DB, migrate    |
+| `bun run setup:vercel`           | Push the secret, database and mail settings to Vercel; migrate     |
+| `bun run db:generate`            | Create a migration from schema changes in `src/lib/db/schema`      |
+| `bun run db:migrate`             | Apply pending migrations                                           |
+| `bun run db:studio`              | Browse the database with Drizzle Studio                            |
+| `bun run auth:generate`          | Regenerate `src/lib/db/schema/auth.ts` after changing auth plugins |
+| `bun run seed:admin`             | Promote the user with `ADMIN_EMAIL` to admin                       |
+| `bun run seed:dev`               | Create `<role>@example.test` dev accounts (local DB only)          |
+| `bun run test`                   | Run the tests (loads `.env.local`; bare `bun test` does not work)  |
+| `bun run verify`                 | Format check, lint, and typecheck in one command                   |
+| `bun run verify:changed`         | Same as `verify`, but format and lint only changed files           |
+| `bun run format`                 | Format files with Oxfmt                                            |
+| `bun run lint`                   | Lint files with Oxlint (`lint:fix` to auto-fix)                    |
+| `bun run typecheck`              | Generate route types, then run `bun check`                         |
+| `bun run check:unused`           | Check for unused files, exports, and dependencies                  |
+| `bun run shot /route`            | Screenshot a route (mobile + desktop) and report errors            |
+| `bun run shot /route --as admin` | Same, signed in as a `seed:dev` account                            |
 
 ## Environment variables
 
@@ -127,7 +128,7 @@ With a mailer configured, an account whose email isn't verified is refused, sinc
 
 ### Dev accounts
 
-`bun run seed:dev` creates a verified account for every role in `src/lib/auth/roles.ts` (`user@example.test`, `admin@example.test`) with the password `SEED_PASSWORD` (default `password1234`). Re-running it resets their role and password. It refuses `NODE_ENV=production` and any non-local `DATABASE_URL`; pass `--remote` only for a demo or throwaway database.
+`bun run seed:dev` creates a verified account for every role in `src/lib/auth/roles.ts` (`user@example.test`, `admin@example.test`) with the password `SEED_PASSWORD` (default `password1234`). Re-running it resets their role and password. `bun run shot /route --as admin` screenshots a page signed in as one of them (through `bun run shot:login`, which saves the session in `.shots/auth/`). It refuses `NODE_ENV=production` and any non-local `DATABASE_URL`; pass `--remote` only for a demo or throwaway database.
 
 ### Adding a provider
 

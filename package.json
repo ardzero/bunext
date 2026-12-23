@@ -39,7 +39,8 @@
 		"seed:dev": "bun --conditions=react-server scripts/seed-dev.ts",
 		"generate:icons": "bun scripts/generate-icons.ts",
 		"check:unused": "knip-bun",
-		"shot": "bun scripts/shot.ts"
+		"shot": "bun scripts/shot.ts",
+		"shot:login": "bun --conditions=react-server scripts/shot-login.ts"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
