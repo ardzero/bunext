@@ -32,6 +32,7 @@ Open [localhost:3000](http://localhost:3000), create an account, and you're in. 
 | `bun run setup:vercel`           | Push the secret, database and mail settings to Vercel; migrate     |
 | `bun run db:generate`            | Create a migration from schema changes in `src/lib/db/schema`      |
 | `bun run db:migrate`             | Apply pending migrations                                           |
+| `bun run db:status`              | Show applied and pending migrations (read-only)                    |
 | `bun run db:studio`              | Browse the database with Drizzle Studio                            |
 | `bun run auth:generate`          | Regenerate `src/lib/db/schema/auth.ts` after changing auth plugins |
 | `bun run seed:admin`             | Promote the user with `ADMIN_EMAIL` to admin                       |

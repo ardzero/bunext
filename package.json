@@ -31,6 +31,7 @@
 		"test": "bun test --conditions=react-server --env-file=.env.local",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
+		"db:status": "bun --conditions=react-server scripts/db-status.ts",
 		"db:studio": "drizzle-kit studio",
 		"auth:generate": "bun --conditions=react-server node_modules/.bin/auth generate --config src/lib/auth/auth.ts --output src/lib/db/schema/auth.ts --yes",
 		"setup": "bun scripts/setup.ts",
