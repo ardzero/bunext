@@ -63,6 +63,8 @@ const envSchema = z.object({
 	),
 	DATABASE_URL_UNPOOLED: z.string().optional(),
 	ADMIN_EMAIL: z.email().optional(),
+	// password for `bun run seed:dev` accounts (Better Auth allows 8 to 128 characters)
+	SEED_PASSWORD: z.string().min(8).max(128).optional(),
 	GOOGLE_CLIENT_ID: z.string().optional(),
 	GOOGLE_CLIENT_SECRET: z.string().optional(),
 	DISCORD_CLIENT_ID: z.string().optional(),

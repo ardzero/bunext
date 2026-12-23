@@ -35,6 +35,7 @@ Open [localhost:3000](http://localhost:3000), create an account, and you're in. 
 | `bun run db:studio`      | Browse the database with Drizzle Studio                            |
 | `bun run auth:generate`  | Regenerate `src/lib/db/schema/auth.ts` after changing auth plugins |
 | `bun run seed:admin`     | Promote the user with `ADMIN_EMAIL` to admin                       |
+| `bun run seed:dev`       | Create `<role>@example.test` dev accounts (local DB only)          |
 | `bun run test`           | Run the tests (loads `.env.local`; bare `bun test` does not work)  |
 | `bun run verify`         | Format check, lint, and typecheck in one command                   |
 | `bun run verify:changed` | Same as `verify`, but format and lint only changed files           |
@@ -55,6 +56,7 @@ Set them in `.env.local` locally and in your host's settings in production. `.en
 | `DATABASE_URL`                               | yes           | Runtime connection, pooled where available                                                                                                                                                               |
 | `DATABASE_URL_UNPOOLED`                      | no            | Direct connection for migrations; falls back to `DATABASE_URL`                                                                                                                                           |
 | `ADMIN_EMAIL`                                | no            | Used by `bun run setup` and `bun run seed:admin`                                                                                                                                                         |
+| `SEED_PASSWORD`                              | no            | Password for `bun run seed:dev` accounts (8+ characters); defaults to `password1234`                                                                                                                     |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`   | no            | Enables Google sign-in                                                                                                                                                                                   |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | no            | Enables Discord sign-in                                                                                                                                                                                  |
 | `RESEND_API_KEY`, `MAIL_FROM`                | in production | Sends real email through [Resend](https://resend.com). Turns on required email verification, password reset and magic links in production                                                                |
@@ -122,6 +124,10 @@ To show or hide UI, use `<SignedIn>`, `<SignedOut>` and `<RoleGate role="admin">
 2. Run `bun run seed:admin` (or `bun run setup` again), then reload.
 
 With a mailer configured, an account whose email isn't verified is refused, since anyone can sign up with an address they don't own. The account's sign-up date is always printed so you can check it's yours.
+
+### Dev accounts
+
+`bun run seed:dev` creates a verified account for every role in `src/lib/auth/roles.ts` (`user@example.test`, `admin@example.test`) with the password `SEED_PASSWORD` (default `password1234`). Re-running it resets their role and password. It refuses `NODE_ENV=production` and any non-local `DATABASE_URL`; pass `--remote` only for a demo or throwaway database.
 
 ### Adding a provider
 

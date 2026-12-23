@@ -36,6 +36,7 @@
 		"setup": "bun scripts/setup.ts",
 		"setup:vercel": "bun scripts/setup-vercel.ts",
 		"seed:admin": "bun --conditions=react-server scripts/seed-admin.ts",
+		"seed:dev": "bun --conditions=react-server scripts/seed-dev.ts",
 		"generate:icons": "bun scripts/generate-icons.ts",
 		"check:unused": "knip-bun",
 		"shot": "bun scripts/shot.ts"
