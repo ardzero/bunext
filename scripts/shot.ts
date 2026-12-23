@@ -1,8 +1,11 @@
 // Screenshots routes of a running server at mobile and desktop widths, and
 // reports each page's HTTP status plus any console or page errors.
-// Usage: bun run shot / /about [--base http://localhost:3001] [--dark]
+// Usage: bun run shot / /about [--base http://localhost:3001] [--dark] [--as admin]
 // Start `bun run dev` first. Images land in .shots/ (gitignored).
-import { mkdirSync } from "node:fs";
+// `--as <name>` loads the Playwright storage state in .shots/auth/<name>.json
+// (cookies of a signed-in browser). If package.json has a `shot:login` script,
+// it runs first as `shot:login <name> --base <url>` to create or refresh it.
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium, type Browser } from "playwright-core";
@@ -20,6 +23,7 @@ const { values, positionals } = parseArgs({
 	options: {
 		base: { type: "string", default: `http://localhost:${process.env.PORT ?? 3000}` },
 		dark: { type: "boolean", default: false },
+		as: { type: "string" },
 	},
 });
 const routes = positionals.length > 0 ? positionals : ["/"];
@@ -55,6 +59,23 @@ const isServerUp = async () => {
 	}
 };
 
+// path of the saved login for `--as`, refreshed through `shot:login` when the project has one
+const resolveLoginState = async (name: string) => {
+	const { scripts = {} }: { scripts?: Record<string, string> } =
+		await Bun.file("package.json").json();
+	if (scripts["shot:login"]) {
+		const login = Bun.spawnSync(["bun", "run", "shot:login", name, "--base", values.base], {
+			stdout: "inherit",
+			stderr: "inherit",
+		});
+		if (login.exitCode !== 0) process.exit(1);
+	}
+	const file = join(OUT_DIR, "auth", `${name}.json`);
+	if (existsSync(file)) return file;
+	console.error(`No saved login at ${file}. Save a Playwright storage state there first.`);
+	process.exit(1);
+};
+
 if (!(await isServerUp())) {
 	console.error(
 		`Nothing is running at ${values.base}. Start \`bun run dev\` first, or pass --base.`,
@@ -63,6 +84,8 @@ if (!(await isServerUp())) {
 }
 
 mkdirSync(OUT_DIR, { recursive: true });
+const storageState = values.as ? await resolveLoginState(values.as) : undefined;
+const suffix = `${values.dark ? "-dark" : ""}${values.as ? `-as-${values.as}` : ""}`;
 const browser = await launchBrowser();
 let hasProblems = false;
 
@@ -75,6 +98,7 @@ for (const route of routes) {
 			colorScheme: values.dark ? "dark" : "light",
 			// skip entrance animations so the shot shows the settled page
 			reducedMotion: "reduce",
+			storageState,
 		});
 		const errors: string[] = [];
 		page.on("console", (message) => {
@@ -86,12 +110,16 @@ for (const route of routes) {
 			waitUntil: "networkidle",
 		});
 		const status = response?.status() ?? 0;
-		const file = join(OUT_DIR, `${slug}-${name}${values.dark ? "-dark" : ""}.png`);
+		// a protected page that redirects (e.g. to sign-in) still answers 200
+		const landedOn = new URL(page.url()).pathname;
+		const file = join(OUT_DIR, `${slug}-${name}${suffix}.png`);
 		await page.screenshot({ path: file, fullPage: true });
 		await page.close();
 
 		if (status >= 400 || errors.length > 0) hasProblems = true;
-		console.log(`${status} ${route} (${name}) -> ${file}`);
+		const redirect =
+			landedOn === new URL(route, values.base).pathname ? "" : ` (redirected to ${landedOn})`;
+		console.log(`${status} ${route}${redirect} (${name}) -> ${file}`);
 		for (const error of errors) console.log(`  error: ${error}`);
 	}
 }
