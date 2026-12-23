@@ -80,7 +80,7 @@
 		"auth": "1.7.31",
 		"babel-plugin-react-compiler": "^1.0.0",
 		"drizzle-kit": "0.31.11",
-		"knip": "^6.56.2",
+		"knip": "^6.57.0",
 		"oxfmt": "^0.83.0",
 		"oxlint": "^1.98.0",
 		"playwright-core": "^1.66.1",
