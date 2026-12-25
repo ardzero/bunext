@@ -112,6 +112,8 @@ for (const route of routes) {
 		const status = response?.status() ?? 0;
 		// a protected page that redirects (e.g. to sign-in) still answers 200
 		const landedOn = new URL(page.url()).pathname;
+		// the dev indicator floats over the page and isn't part of the site
+		await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
 		const file = join(OUT_DIR, `${slug}-${name}${suffix}.png`);
 		await page.screenshot({ path: file, fullPage: true });
 		await page.close();
